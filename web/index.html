@@ -3,108 +3,132 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Proad — PCB design with KiCad verification</title>
-<meta name="description" content="Turn a plain-English board brief into a routed PCB, an editable KiCad project, and a record of the checks it passed.">
+<title>Proad — Circuit board design with KiCad verification</title>
+<meta name="description" content="Describe a circuit board in plain English and follow Proad from schematic and PCB routing to KiCad verification and editable files.">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/landing.css">
 <script defer src="/landing.js"></script>
 </head>
 <body class="marketing" id="top">
-<header class="marketing-header wrap">
-  <a class="logo" href="#top" aria-label="Proad home"><span class="mark" aria-hidden="true"></span>Proad</a>
-  <nav aria-label="Main navigation">
-    <a class="nav-section" href="#workflow">Workflow</a>
-    <a class="nav-section" href="#examples">Example boards</a>
-    <a class="button quiet" href="/workspace">Open workspace</a>
-  </nav>
-</header>
-<main>
-  <section class="intro wrap" aria-labelledby="intro-title">
-    <div class="intro-copy">
-      <h1 id="intro-title">Describe a board.<br><em>Get an editable PCB.</em></h1>
-      <p>Proad draws the schematic, places the parts, and routes your board. See what KiCad checked, what Proad repaired, and what’s ready to export.</p>
-      <div class="controls">
-        <a class="button primary" href="/workspace">Run an example</a>
-        <a class="button quiet" href="#demo">Watch the demo</a>
+<div class="site-sheet">
+  <section class="scenic" aria-labelledby="hero-title">
+    <header class="site-nav page-wrap">
+      <a class="logo" href="#top" aria-label="Proad home"><span class="mark" aria-hidden="true"></span>Proad</a>
+      <nav aria-label="Main navigation"><a href="#workflow">Workflow</a><a href="#examples">Example boards</a><a href="#demo">Demo</a></nav>
+      <a class="button primary" href="/workspace">Open workspace</a>
+    </header>
+    <div class="hero-message page-wrap">
+      <h1 id="hero-title">An AI agent that designs, routes, and verifies PCBs.</h1>
+      <p>Describe your board in plain English. Proad creates the schematic, routes the copper traces, and shows you what passed in KiCad. Download an editable KiCad project when the checks pass.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="/workspace">Build your first board</a>
+        <a class="button quiet" href="#workflow">Watch a board come together</a>
       </div>
-      <p class="scope">Two-layer I²C designs <span aria-hidden="true">·</span> No account required</p>
     </div>
-    <section class="run-preview" id="workflow" aria-labelledby="run-title">
-      <header class="run-header">
-        <div><span>Recorded KiCad run</span><h2 id="run-title">DS1621 temperature sensor</h2></div>
-        <span class="run-size">30 × 25 mm</span>
-      </header>
-      <div class="run-stage">
-        <img id="run-board" src="/example-board.svg" alt="Verified layout of the DS1621 board">
-        <blockquote id="run-brief" hidden>Design a two-layer, 3.3 V I²C temperature sensor board no larger than 30 × 25 mm. Put a four-pin connector on the right edge and add two mounting holes.</blockquote>
+    <figure class="hero-window">
+      <figcaption><strong>DS1621 temperature sensor</strong><span>Verified example</span></figcaption>
+      <div class="hero-window-content">
+        <div class="hero-run">
+          <strong>Build activity</strong>
+          <ul><li>Schematic created</li><li>Two copper layers routed</li><li>Placement overlap repaired</li><li>KiCad checks passed</li></ul>
+        </div>
+        <div class="hero-board"><img src="/example-routing.svg" alt="Recorded DS1621 layout showing front and back copper traces"></div>
+        <div class="hero-checks">
+          <strong>Verification</strong>
+          <dl><div><dt>Electrical issues</dt><dd>0</dd></div><div><dt>Layout issues</dt><dd>0</dd></div><div><dt>Board size</dt><dd>30 × 25 mm</dd></div></dl>
+        </div>
       </div>
-      <div class="run-finding" id="run-finding" data-state="verified" aria-live="polite">
-        <strong>Checks passed</strong><span>0 electrical violations · 0 layout violations</span>
+    </figure>
+  </section>
+
+  <main>
+    <section class="page-wrap tour" id="workflow" aria-labelledby="workflow-title">
+      <div class="section-intro">
+        <h2 id="workflow-title">Follow a real board<br>from brief to export.</h2>
+        <p>Explore a recorded DS1621 build. See what Proad drew, where KiCad found an issue, and how the final layout passed.</p>
       </div>
-      <div class="run-controls" role="group" aria-label="Inspect stages of the recorded run">
-        <button type="button" data-step="brief" aria-pressed="false">Brief</button>
-        <button type="button" data-step="first" aria-pressed="false">First layout</button>
-        <button type="button" data-step="retry" aria-pressed="false">Repair</button>
-        <button type="button" data-step="verified" aria-pressed="true">Verified</button>
+      <div class="tour-steps" role="group" aria-label="Workflow stages">
+        <button type="button" data-tour="brief" aria-pressed="true">Brief</button>
+        <button type="button" data-tour="schematic" aria-pressed="false">Schematic</button>
+        <button type="button" data-tour="route" aria-pressed="false">Routing</button>
+        <button type="button" data-tour="repair" aria-pressed="false">Repair</button>
+        <button type="button" data-tour="export" aria-pressed="false">Export</button>
+      </div>
+      <div class="tour-window">
+        <div class="tour-text">
+          <div aria-live="polite" id="tour-copy">
+            <h3 id="tour-title">Specify the board.</h3>
+            <p id="tour-description">Choose the circuit, board size, connector edge, and mounting-hole pattern.</p>
+          </div>
+          <button type="button" class="button quiet" id="play-tour">Play walkthrough</button>
+        </div>
+        <div class="tour-visual" id="tour-visual">
+          <figure id="tour-brief" class="tour-panel brief-card">
+            <figcaption>Board brief</figcaption>
+            <blockquote>Design a two-layer, 3.3 V I²C temperature sensor board no larger than 30 × 25 mm. Put a four-pin connector on the right edge and add two mounting holes.</blockquote>
+          </figure>
+          <figure id="tour-schematic" class="tour-panel tour-image" hidden>
+            <img src="/example-schematic.svg" alt="KiCad schematic showing the DS1621, I²C header, pull-up resistors, and decoupling capacitor">
+            <figcaption><a class="underlined" href="/example-schematic.svg">Open full KiCad schematic</a></figcaption>
+          </figure>
+          <figure id="tour-route" class="tour-panel tour-image" hidden>
+            <img data-routing alt="Animated replay showing the front and back copper traces on the DS1621 board">
+            <figcaption><span class="copper front-copper"></span> Front copper <span class="copper back-copper"></span> Back copper</figcaption>
+          </figure>
+          <div id="tour-repair" class="tour-panel repair-pair" hidden>
+            <figure><img src="/example-before.svg" alt="First layout with an overlap between R1 and H1"><figcaption>First layout · 1 issue</figcaption></figure>
+            <figure><img src="/example-board.svg" alt="Corrected layout after moving R1 away from H1"><figcaption>Repaired layout · 0 issues</figcaption></figure>
+          </div>
+          <div id="tour-export" class="tour-panel file-card" hidden>
+            <ul><li><strong>KiCad project</strong><span>Schematic and board</span></li><li><strong>Fabrication files</strong><span>Gerbers, drill and BOM</span></li><li><strong>Verification evidence</strong><span>Reports and audit trail</span></li></ul>
+            <a class="button primary" href="/proad-sample.zip" download>Download sample ZIP</a>
+          </div>
+        </div>
       </div>
     </section>
-  </section>
 
-  <section class="demo-band" id="demo" aria-labelledby="demo-title">
-    <div class="wrap demo-feature">
-      <div class="demo-copy">
-        <h2 id="demo-title">See the error.<br>See the fix.</h2>
-        <p>KiCad flagged an overlap near a mounting hole. Proad moved resistor R1 by 1.52 mm, kept the hole fixed, and rerouted the board. The second layout passed.</p>
-        <a class="underlined" href="/proad-sample.zip" download>Download the board and audit trail</a>
+    <section class="page-wrap examples" id="examples" aria-labelledby="examples-title">
+      <div class="section-intro">
+        <h2 id="examples-title">Two circuits you can<br>build right now.</h2>
+        <p>Open an example brief, then choose the board size, connector edge, and mounting-hole pattern.</p>
       </div>
-      <video controls playsinline preload="none" poster="/demo-poster.jpg" aria-label="95-second demo of the recorded repair and a live board revision">
-        <source src="/proad-demo.mp4" type="video/mp4">
-        <a href="/proad-demo.mp4">Open the demo video</a>
-      </video>
-    </div>
-  </section>
-
-  <section class="wrap example-section" id="examples" aria-labelledby="examples-title">
-    <header class="example-heading">
-      <h2 id="examples-title">Start with a supported circuit.</h2>
-      <p>Choose the outline, connector edge, and mounting-hole pattern. Both examples use a 3.3 V supply and a four-pin I²C header.</p>
-    </header>
-    <div class="example-grid">
-      <article class="example-card">
-        <div class="card-board sensor-board"><img src="/example-board.svg" alt="Routed DS1621 temperature sensor board" loading="lazy"></div>
-        <div class="example-copy">
-          <h3>Temperature sensor</h3>
-          <p>DS1621 · Two copper layers</p>
+      <div class="board-cards">
+        <article>
+          <div class="sample-illustration"><img src="/example-board.svg" alt="Verified DS1621 temperature sensor PCB" loading="lazy"></div>
+          <h3>Temperature sensor</h3><p>DS1621 · 3.3 V I²C sensor board</p>
           <a class="underlined" href="/workspace?example=temperature">Load sensor brief</a>
-        </div>
-      </article>
-      <article class="example-card">
-        <div class="card-board memory-board"><img src="/example-eeprom.svg" alt="Routed 24LC256 EEPROM board" loading="lazy"></div>
-        <div class="example-copy">
-          <h3>EEPROM breakout</h3>
-          <p>24LC256 · I²C address 0x50</p>
+        </article>
+        <article>
+          <div class="sample-illustration memory-illustration"><img src="/example-eeprom.svg" alt="Verified 24LC256 EEPROM PCB" loading="lazy"></div>
+          <h3>EEPROM breakout</h3><p>24LC256 · I²C address 0x50</p>
           <a class="underlined" href="/workspace?example=eeprom">Load EEPROM brief</a>
-        </div>
-      </article>
-    </div>
-  </section>
+        </article>
+      </div>
+    </section>
 
-  <section class="wrap faq-section" id="faq" aria-labelledby="faq-title">
-    <h2 id="faq-title">From checks<br>to board files.</h2>
-    <div>
-      <details><summary>What can I download?</summary><p>Each successful run includes an editable KiCad schematic and PCB, a parts list, Gerbers, drill files, verification reports, and the audit trail.</p></details>
-      <details><summary>Do I need KiCad to try it?</summary><p>You can run the hosted workspace in your browser. Install KiCad to open and edit the downloaded project.</p></details>
-      <details><summary>What happens if a layout fails?</summary><p>Proad records the findings and tries a limited repair when it recognizes the issue. If the checks still fail, the audit trail stays available and the fabrication package is withheld.</p></details>
-      <details><summary>Have the sample boards been physically tested?</summary><p>The examples passed software verification in KiCad. They have yet to be fabricated and tested on the bench.</p></details>
-    </div>
-  </section>
-</main>
-<footer class="wrap marketing-footer">
-  <a class="logo" href="#top"><span class="mark" aria-hidden="true"></span>Proad</a>
-  <nav aria-label="Footer navigation">
-    <a href="https://github.com/Cyberpunk738/Proad-">Source code</a>
+    <section class="demo-strip" id="demo">
+      <div class="page-wrap demo-feature">
+        <div><h2>Watch the repair<br>and revision.</h2><p>See the original DS1621 run, then watch a second run move the connector to the opposite side.</p></div>
+        <video controls playsinline preload="none" poster="/demo-poster.jpg" aria-label="Recorded board repair and connector revision">
+          <source src="/proad-demo.mp4" type="video/mp4"><a href="/proad-demo.mp4">Open the demo video</a>
+        </video>
+      </div>
+    </section>
+
+    <section class="page-wrap faq-section" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Before you build.</h2>
+      <div>
+        <details><summary>What can I design?</summary><p>Proad supports the DS1621 and 24LC256 templates on two-layer boards 28–30 mm wide and 23–25 mm tall. Both use a 3.3 V supply, a four-pin I²C header, and two mounting holes.</p></details>
+        <details><summary>What happens when verification fails?</summary><p>Proad records the finding and can try a bounded repair. If the checks still fail, you can download the audit trail to inspect what happened.</p></details>
+        <details><summary>Have the examples been physically tested?</summary><p>The sample boards passed software checks in KiCad. Fabrication and bench testing are separate steps.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="page-wrap site-footer">
+    <a class="logo" href="#top"><span class="mark" aria-hidden="true"></span>Proad</a>
+    <a href="https://github.com/Cyberpunk738/Proad-Zura">Source code</a>
     <a href="/workspace">Open workspace</a>
-  </nav>
-</footer>
+  </footer>
+</div>
 </body>
 </html>

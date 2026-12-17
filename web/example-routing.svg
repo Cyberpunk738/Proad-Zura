@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 36 31" role="img">
+<title>Recorded DS1621 copper routing on two layers</title>
+<style>
+  .trace { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .48s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .trace { animation: none; stroke-dashoffset: 0; } }
+</style>
+<rect width="30.0" height="25.0" rx=".4" fill="#113e35" stroke="#335f51" stroke-width=".22"/>
+<polyline class="trace" points="10.160,8.690 10.160,8.636 10.160,4.572 15.240,4.572 15.240,4.572" pathLength="1" fill="none" stroke="#e5ad54" stroke-width=".31" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:0.00s"/>
+<polyline class="trace" points="15.240,4.572 15.240,4.572 15.240,7.112 18.288,7.112 18.288,7.366 18.796,7.366 18.796,7.620 19.050,7.620 19.050,8.128 19.304,8.128 19.304,13.716 27.432,13.716 27.460,13.770" pathLength="1" fill="none" stroke="#e5ad54" stroke-width=".31" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:0.15s"/>
+<polyline class="trace" points="10.160,11.230 10.160,11.176 10.160,12.192 10.668,12.192 10.668,12.446 11.176,12.446 11.176,12.700 11.430,12.700 11.430,13.208 11.684,13.208 11.684,19.812 11.684,19.920" pathLength="1" fill="none" stroke="#e5ad54" stroke-width=".31" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:0.30s"/>
+<polyline class="trace" points="11.684,19.920 11.684,19.812 11.684,17.780 18.542,17.780 18.542,17.526 18.796,17.526 18.796,17.272 19.050,17.272 19.050,17.018 19.304,17.018 19.304,16.256 27.432,16.256 27.460,16.310" pathLength="1" fill="none" stroke="#e5ad54" stroke-width=".31" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:0.45s"/>
+<polyline class="trace" points="4.064,19.920 4.064,19.812 4.064,4.826 4.318,4.826 4.318,4.572 7.620,4.572 7.620,4.572" pathLength="1" fill="none" stroke="#e5ad54" stroke-width=".31" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:0.60s"/>
+<polyline class="trace" points="7.620,4.572 7.620,4.572 7.620,4.318 9.398,4.318 9.398,3.810 13.970,3.810 13.970,3.556 14.224,3.556 14.224,3.302 14.478,3.302 14.478,3.048 16.002,3.048 16.002,3.302 16.256,3.302 16.256,3.556 16.510,3.556 16.510,3.810 16.764,3.810 16.764,4.318 17.780,4.318 17.780,4.372" pathLength="1" fill="none" stroke="#e5ad54" stroke-width=".31" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:0.75s"/>
+<polyline class="trace" points="17.780,4.372 17.780,4.318 17.780,8.636 17.780,8.690" pathLength="1" fill="none" stroke="#69c2cf" stroke-width=".31" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:0.90s"/>
+<polyline class="trace" points="17.780,8.690 17.780,8.636 27.432,8.636 27.460,8.690" pathLength="1" fill="none" stroke="#69c2cf" stroke-width=".31" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:1.05s"/>
+<polyline class="trace" points="10.160,16.310 10.160,16.256 17.780,16.256 17.780,16.310" pathLength="1" fill="none" stroke="#69c2cf" stroke-width=".31" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:1.20s"/>
+<polyline class="trace" points="17.780,16.310 17.780,16.256 17.780,13.716 17.780,13.770" pathLength="1" fill="none" stroke="#e5ad54" stroke-width=".31" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:1.35s"/>
+<polyline class="trace" points="17.780,13.770 17.780,13.716 17.780,11.176 17.780,11.230" pathLength="1" fill="none" stroke="#e5ad54" stroke-width=".31" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:1.50s"/>
+<polyline class="trace" points="17.780,11.230 17.780,11.176 17.780,10.160 17.018,10.160 17.018,9.906 16.764,9.906 16.764,9.652 16.510,9.652 16.510,9.398 16.256,9.398 16.256,6.096 14.478,6.096 14.478,5.842 14.224,5.842 14.224,5.588 13.970,5.588 13.970,5.334 13.716,5.334 13.716,3.810 13.970,3.810 13.970,3.556 14.224,3.556 14.224,3.302 14.478,3.302 14.478,3.048 17.272,3.048 17.272,2.794 18.288,2.794 18.288,3.048 18.796,3.048 18.796,3.302 19.050,3.302 19.050,3.810 19.304,3.810 19.304,4.318 20.320,4.318 20.280,4.372" pathLength="1" fill="none" stroke="#69c2cf" stroke-width=".31" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:1.65s"/>
+<polyline class="trace" points="17.780,11.230 17.780,11.176 27.432,11.176 27.460,11.230" pathLength="1" fill="none" stroke="#69c2cf" stroke-width=".31" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:1.80s"/>
+<ellipse cx="10.160" cy="8.690" rx="0.800" ry="0.800" fill="#f3d189"/>
+<circle cx="10.160" cy="8.690" r=".29" fill="#113e35"/>
+<ellipse cx="10.160" cy="11.230" rx="0.800" ry="0.800" fill="#f3d189"/>
+<circle cx="10.160" cy="11.230" r=".29" fill="#113e35"/>
+<ellipse cx="10.160" cy="13.770" rx="0.800" ry="0.800" fill="#f3d189"/>
+<circle cx="10.160" cy="13.770" r=".29" fill="#113e35"/>
+<ellipse cx="10.160" cy="16.310" rx="0.800" ry="0.800" fill="#f3d189"/>
+<circle cx="10.160" cy="16.310" r=".29" fill="#113e35"/>
+<ellipse cx="17.780" cy="16.310" rx="0.800" ry="0.800" fill="#f3d189"/>
+<circle cx="17.780" cy="16.310" r=".29" fill="#113e35"/>
+<ellipse cx="17.780" cy="13.770" rx="0.800" ry="0.800" fill="#f3d189"/>
+<circle cx="17.780" cy="13.770" r=".29" fill="#113e35"/>
+<ellipse cx="17.780" cy="11.230" rx="0.800" ry="0.800" fill="#f3d189"/>
+<circle cx="17.780" cy="11.230" r=".29" fill="#113e35"/>
+<ellipse cx="17.780" cy="8.690" rx="0.800" ry="0.800" fill="#f3d189"/>
+<circle cx="17.780" cy="8.690" r=".29" fill="#113e35"/>
+<text x="10.160" y="7.590" fill="#f5f7ee" font-family="monospace" font-size=".8">U1</text>
+<ellipse cx="27.460" cy="8.690" rx="0.850" ry="0.850" fill="#f3d189"/>
+<circle cx="27.460" cy="8.690" r=".29" fill="#113e35"/>
+<ellipse cx="27.460" cy="11.230" rx="0.850" ry="0.850" fill="#f3d189"/>
+<circle cx="27.460" cy="11.230" r=".29" fill="#113e35"/>
+<ellipse cx="27.460" cy="13.770" rx="0.850" ry="0.850" fill="#f3d189"/>
+<circle cx="27.460" cy="13.770" r=".29" fill="#113e35"/>
+<ellipse cx="27.460" cy="16.310" rx="0.850" ry="0.850" fill="#f3d189"/>
+<circle cx="27.460" cy="16.310" r=".29" fill="#113e35"/>
+<text x="27.460" y="7.590" fill="#f5f7ee" font-family="monospace" font-size=".8">J1</text>
+<ellipse cx="7.620" cy="4.572" rx="0.800" ry="0.800" fill="#f3d189"/>
+<circle cx="7.620" cy="4.572" r=".29" fill="#113e35"/>
+<ellipse cx="15.240" cy="4.572" rx="0.800" ry="0.800" fill="#f3d189"/>
+<circle cx="15.240" cy="4.572" r=".29" fill="#113e35"/>
+<text x="7.620" y="3.472" fill="#f5f7ee" font-family="monospace" font-size=".8">R1</text>
+<ellipse cx="4.064" cy="19.920" rx="0.800" ry="0.800" fill="#f3d189"/>
+<circle cx="4.064" cy="19.920" r=".29" fill="#113e35"/>
+<ellipse cx="11.684" cy="19.920" rx="0.800" ry="0.800" fill="#f3d189"/>
+<circle cx="11.684" cy="19.920" r=".29" fill="#113e35"/>
+<text x="4.064" y="18.820" fill="#f5f7ee" font-family="monospace" font-size=".8">R2</text>
+<ellipse cx="17.780" cy="4.372" rx="0.800" ry="0.800" fill="#f3d189"/>
+<circle cx="17.780" cy="4.372" r=".29" fill="#113e35"/>
+<ellipse cx="20.280" cy="4.372" rx="0.800" ry="0.800" fill="#f3d189"/>
+<circle cx="20.280" cy="4.372" r=".29" fill="#113e35"/>
+<text x="17.780" y="3.272" fill="#f5f7ee" font-family="monospace" font-size=".8">C1</text>
+<ellipse cx="3.000" cy="3.000" rx="1.350" ry="1.350" fill="#e8eee2"/>
+<text x="3.000" y="1.900" fill="#f5f7ee" font-family="monospace" font-size=".8">H1</text>
+<ellipse cx="27.000" cy="22.000" rx="1.350" ry="1.350" fill="#e8eee2"/>
+<text x="27.000" y="20.900" fill="#f5f7ee" font-family="monospace" font-size=".8">H2</text>
+</svg>

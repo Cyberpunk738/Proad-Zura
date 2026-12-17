@@ -1,49 +1,56 @@
 "use strict";
 
-const board = document.querySelector("#run-board");
-const brief = document.querySelector("#run-brief");
-const finding = document.querySelector("#run-finding");
-const controls = document.querySelectorAll(".run-controls button");
-const steps = {
-  brief: {
-    title: "Board requirements",
-    detail: "3.3 V · Two copper layers · Right-edge connector"
-  },
-  first: {
-    image: "/example-before.svg",
-    alt: "Initial layout with resistor R1 overlapping the area around H1",
-    title: "KiCad found an overlap",
-    detail: "R1 resistor and H1 mounting hole · 1 layout violation"
-  },
-  retry: {
-    image: "/example-board.svg",
-    alt: "Corrected layout with resistor R1 moved away from H1",
-    title: "Placement corrected",
-    detail: "R1 moved 1.52 mm · Mounting hole stayed fixed"
-  },
-  verified: {
-    image: "/example-board.svg",
-    alt: "Verified layout of the DS1621 board",
-    title: "Checks passed",
-    detail: "0 electrical violations · 0 layout violations"
-  }
-};
+const stages = [
+  ["brief", "Specify the board.", "Choose the circuit, board size, connector edge, and mounting-hole pattern."],
+  ["schematic", "Inspect the connections.", "Proad draws the DS1621, header, pull-ups, and bypass capacitor as an editable KiCad schematic."],
+  ["route", "Watch copper traces connect the parts.", "This replay shows the recorded trace geometry. Gold marks front copper and blue marks back copper."],
+  ["repair", "Review a real KiCad finding.", "KiCad flagged a courtyard overlap. Proad moved R1 by 1.52 mm, left H1 in place, and rerouted before running the checks again."],
+  ["export", "Take the verified files into KiCad.", "The corrected run passed with zero electrical and layout violations. The package includes the editable design and the full audit trail."]
+];
+const buttons = document.querySelectorAll("[data-tour]");
+const play = document.querySelector("#play-tour");
+const routing = document.querySelector("[data-routing]");
+let current = 0;
+let timer;
 
-for (const button of controls) {
-  button.addEventListener("click", () => {
-    const name = button.dataset.step;
-    const { image, alt, title, detail } = steps[name];
-    for (const option of controls) {
-      option.setAttribute("aria-pressed", String(option === button));
-    }
-    board.hidden = !image;
-    brief.hidden = Boolean(image);
-    if (image) {
-      board.src = image;
-      board.alt = alt;
-    }
-    finding.dataset.state = name;
-    finding.querySelector("strong").textContent = title;
-    finding.querySelector("span").textContent = detail;
-  });
+function showStage(index) {
+  current = index;
+  for (const [i, [name]] of stages.entries()) {
+    buttons[i].setAttribute("aria-pressed", String(i === index));
+    document.getElementById("tour-" + name).hidden = i !== index;
+  }
+  const [name, title, description] = stages[index];
+  document.querySelector("#tour-title").textContent = title;
+  document.querySelector("#tour-description").textContent = description;
+  if (name === "route") routing.src = "/example-routing.svg";
+  else routing.removeAttribute("src");
 }
+
+function pause() {
+  clearTimeout(timer);
+  timer = undefined;
+  play.textContent = "Play walkthrough";
+}
+
+function advance() {
+  if (current === stages.length - 1) {
+    pause();
+    return;
+  }
+  showStage(current + 1);
+  timer = setTimeout(advance, 4600);
+}
+
+buttons.forEach((button, index) => button.addEventListener("click", () => {
+  pause();
+  showStage(index);
+}));
+play.addEventListener("click", () => {
+  if (timer) {
+    pause();
+    return;
+  }
+  if (current === stages.length - 1) showStage(0);
+  play.textContent = "Pause walkthrough";
+  timer = setTimeout(advance, 4600);
+});

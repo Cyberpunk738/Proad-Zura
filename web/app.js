@@ -42,7 +42,8 @@ function clearDrawing() {
   clearTimeout(drawingTimer);
   attemptShown = 0;
   stepsShown = 0;
-  get("sample-board").hidden = true;
+  get("empty-canvas").hidden = true;
+  get("drawing-caption").hidden = false;
   get("drawing").removeAttribute("hidden");
   get("drawing").replaceChildren();
   get("drawing-caption").textContent = "Waiting for board geometry…";
@@ -110,6 +111,7 @@ function render(run) {
     if (event.repair) detail = repairText(event.repair);
     if (event.requirements) {
       const { width, height, edge, holes, circuit } = event.requirements;
+      get("circuit-name").hidden = false;
       get("circuit-name").textContent = circuitLabels[circuit] || circuitLabels.temperature;
       detail = `${circuitLabels[circuit] || circuitLabels.temperature} · ${width} × ${height} mm · ${edge} connector · ${holes === "opposite" ? "opposite" : "standard"} mounting diagonal`;
     }
@@ -215,16 +217,11 @@ get("stop").addEventListener("click", async () => {
 function loadExample(name) {
   const circuit = name === "eeprom" ? "eeprom" : "temperature";
   brief.value = circuit === "eeprom" ? eepromExample : example;
-  if (state.id) return;
-  const sample = get("sample-board");
-  sample.src = circuit === "eeprom" ? "/example-eeprom.svg" : "/example-board.svg";
-  sample.alt = "Recorded " + circuitLabels[circuit] + " board layout";
-  get("circuit-name").textContent = circuitLabels[circuit];
 }
 loadExample(new URLSearchParams(window.location.search).get("example"));
 let baseline = null;
 let parentBoard = null;
-const imageFor = id => id === "sample" ? "/example-board.svg" : "/api/runs/" + id + "/board";
+const imageFor = id => "/api/runs/" + id + "/board";
 const sizeOf = report => coordinates([report.width_mm, report.height_mm]).replace(", ", " × ") + " mm";
 const edgeOf = report => report.connector_x_mm < report.width_mm / 2 ? "left" : "right";
 const holesOf = report => report.hole_centers_mm.map(pair => "(" + coordinates(pair) + ")").join(" / ") + " mm";
@@ -233,7 +230,8 @@ function useBaseline(board) {
   baseline = board;
   sessionStorage.setItem("proad-baseline", board.id);
   const spec = board.report.requirements;
-  get("revision-source").textContent = (board.id === "sample" ? "Recorded DS1621 sample" : "Last verified design") +
+  get("revision").hidden = false;
+  get("revision-source").textContent = "Last verified design" +
     " · " + sizeOf(board.report) + " · connector on the " + edgeOf(board.report) +
     ". Choose a new size or connector edge. The mounting pattern carries forward.";
   get("revision-edge").value = spec.edge === "right" ? "left" : "right";
@@ -354,12 +352,12 @@ async function restoreWorkspace() {
   const source = sessionStorage.getItem("proad-baseline");
   const parent = sessionStorage.getItem("proad-parent");
   async function loadBoard(id) {
-    if (!id || id === "sample") return {id:"sample", report:await json("/sample-verification.json")};
     if (!/^[a-f0-9]{32}$/.test(id)) throw new Error("Unknown board.");
     return {id, report:await json("/api/runs/" + id + "/report")};
   }
   try {
-    useBaseline(await loadBoard(source).catch(() => loadBoard("sample")));
+    const previous = source && await loadBoard(source).catch(() => null);
+    if (previous) useBaseline(previous);
     if (parent) parentBoard = await loadBoard(parent).catch(() => null);
     if (last && /^[a-f0-9]{32}$/.test(last)) {
       const run = await json("/api/runs/" + last).catch(() => null);

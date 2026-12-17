@@ -1,21 +1,23 @@
 # Proad
 
-**Describe a board. Get an editable KiCad project with a record of the checks it passed.**
+**An AI agent that designs, routes, and verifies PCBs.**
 
-Proad turns a plain-English brief into a schematic, component placement, and a routed two-layer PCB. It supports two 3.3 V I²C designs today, a **DS1621 temperature sensor** and a **24LC256 EEPROM breakout**. Each successful run exports editable KiCad files, Gerbers, a drill file, a bill of materials, and verification evidence.
+Describe your board in plain English. Proad creates the schematic, routes the copper traces, and shows you what passed in KiCad. Download an editable KiCad project when the checks pass.
 
-[Main Proad demo on Render](https://proad-demo.onrender.com/) · [Run locally](#run-it-locally) · [Sensor sample](example-output/) · [EEPROM package](example-output/eeprom.zip)
+Proad supports two 3.3 V I²C designs today, a **DS1621 temperature sensor** and a **24LC256 EEPROM breakout**. Successful runs also export Gerbers, a drill file, a bill of materials, and verification evidence.
 
-![Proad homepage with the interactive KiCad run and its verified temperature sensor layout](docs/homepage.png)
+[Build your first board](https://proad-demo.onrender.com/workspace) · [Watch a board come together](https://proad-demo.onrender.com/#workflow) · [Run locally](#run-it-locally) · [Sensor sample](example-output/) · [EEPROM package](example-output/eeprom.zip)
+
+![Proad homepage with the landscape hero and verified DS1621 board](docs/homepage.png)
 
 ## What changed
 
-- **Interactive homepage.** Step through a recorded run from the brief to the failed layout, repair, and verified result. Either example card opens the workspace with its brief prefilled.
-- **Redesigned workspace.** See the board take shape as KiCad runs, compare the layouts before and after a repair, and open the reports or downloads from the result. Refreshing the same tab restores the run while it remains available on the server.
+- **Interactive homepage.** Play a recorded run from the brief through the KiCad schematic, animated copper routing, repair, and verified export. Either example card opens the workspace with its brief prefilled.
+- **Redesigned workspace.** The board canvas opens empty with a prefilled example brief in the side panel. See the board take shape as KiCad runs, compare the layouts before and after a repair, and open the reports or downloads from the result. Refreshing the same tab restores the run while it remains available on the server.
 - **Two circuits.** The EEPROM export has its own device and pin connectivity checks. All 16 tested EEPROM combinations of minimum and maximum dimensions, connector edge, and mounting diagonal passed and exported.
 - **Stop and audit.** Stop interrupts the active KiCad process or optional local model request. Failed and cancelled runs retain the audit trail. Verified builds provide the fabrication files.
 
-![Redesigned Proad workspace showing the before-and-after EEPROM layouts and passed KiCad checks](docs/workspace.png)
+![Proad workspace showing an empty board canvas and a prefilled EEPROM brief](docs/workspace.png)
 
 ## Live judging demo
 

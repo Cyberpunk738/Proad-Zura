@@ -539,6 +539,9 @@ def serve(port, output, model, public_url=None):
                      "/style.css":("style.css","text/css"),"/app.js":("app.js","text/javascript"),
                      "/sample-verification.json":("sample-verification.json","application/json"),
                      "/example-board.svg":("example-board.svg","image/svg+xml"),
+                     "/example-schematic.svg":("example-schematic.svg","image/svg+xml"),
+                     "/example-routing.svg":("example-routing.svg","image/svg+xml"),
+                     "/hero-landscape.webp":("hero-landscape.webp","image/webp"),
                      "/example-eeprom.svg":("example-eeprom.svg","image/svg+xml"),
                      "/example-before.svg":("example-before.svg","image/svg+xml"),
                      "/demo-poster.jpg":("demo-poster.jpg","image/jpeg")}

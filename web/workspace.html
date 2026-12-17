@@ -8,21 +8,21 @@
 <script defer src="/app.js"></script>
 </head>
 <body class="studio">
-<header class="studio-bar studio-wrap">
+<header class="studio-bar">
   <a class="logo" href="/" aria-label="Proad home"><span class="mark" aria-hidden="true"></span>Proad</a>
-  <a class="button quiet" href="/">Back to overview</a>
+  <span class="studio-crumb" aria-hidden="true">/</span><h1>Design workspace</h1>
+  <a class="button quiet studio-overview" href="/">Overview</a>
 </header>
-<main class="studio-wrap" id="workspace">
-  <header class="studio-intro">
-    <div>
-      <h1>Design workspace</h1>
-      <p>Describe a board, follow the KiCad checks, and export your design.</p>
-    </div>
+<main class="studio-layout" id="workspace">
+  <aside class="studio-sidebar" aria-label="Workspace navigation">
+    <nav>
+      <a href="#board-layout">Board layout</a>
+      <a href="#brief-form">Board brief</a>
+      <a href="#activity">Run activity</a>
+    </nav>
     <a class="text-link" href="/proad-sample.zip" download>Download sample files</a>
-  </header>
-
-  <div class="studio-layout">
-    <div class="studio-task">
+  </aside>
+  <div class="studio-task">
       <form class="brief-pane studio-card" id="brief-form">
         <div class="pane-heading">
           <label for="brief">Board brief</label>
@@ -55,14 +55,17 @@
         <header class="studio-result-header">
           <div>
             <h2 id="layout-title">Board layout</h2>
-            <p id="circuit-name">DS1621 temperature sensor</p>
+            <p id="circuit-name" hidden></p>
           </div>
           <div class="output-heading"><strong id="status" role="status">Ready to design</strong><span id="elapsed"></span></div>
         </header>
         <ol class="stages" aria-label="Design stages"><li>Design</li><li>Route</li><li>Verify</li></ol>
         <figure id="drawing-stage" class="board-stage">
-          <figcaption id="drawing-caption">Recorded example</figcaption>
-          <img id="sample-board" src="/example-board.svg" alt="Recorded DS1621 temperature sensor board layout">
+          <figcaption id="drawing-caption" hidden></figcaption>
+          <div class="empty-canvas" id="empty-canvas">
+            <span class="canvas-crosshair" aria-hidden="true"></span>
+            <p>Run a design to see the board layout.</p>
+          </div>
           <svg id="drawing" role="img" aria-label="Board construction preview" viewBox="0 0 32 27" hidden></svg>
         </figure>
         <div id="preview" class="preview" hidden>
@@ -80,9 +83,9 @@
         </div>
       </section>
 
-      <section class="revision studio-card" id="revision" aria-labelledby="revision-title">
+      <section class="revision studio-card" id="revision" aria-labelledby="revision-title" hidden>
         <h2 id="revision-title">Revise a verified board</h2>
-        <p id="revision-source">Start from the verified 30 × 25 mm DS1621 sample. Choose the cable side or change the size.</p>
+        <p id="revision-source">Choose the connector side or change the board size.</p>
         <form id="revision-form">
           <fieldset id="revision-controls" disabled>
             <label>Connector edge<select id="revision-edge"><option>left</option><option>right</option></select></label>
