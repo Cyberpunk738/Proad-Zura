@@ -1,14 +1,21 @@
 # Proad
 
-**Turn a short description into a circuit board design you can view, edit, and check.**
+**Describe a board. Get an editable KiCad project with a record of the checks it passed.**
 
-Proad is a prototype design assistant for small DS1621 temperature sensor and 24LC256 EEPROM boards. Describe the circuit, board size, connector position, and mounting holes in plain English. Proad draws the circuit, places the electronic parts, connects them, and uses KiCad to check the result.
+Proad turns a plain-English brief into a schematic, component placement, and a routed two-layer PCB. It supports two 3.3 V I²C designs today, a **DS1621 temperature sensor** and a **24LC256 EEPROM breakout**. Each successful run exports editable KiCad files, Gerbers, a drill file, a bill of materials, and verification evidence.
 
-A **printed circuit board (PCB)** holds electronic components and connects them with copper paths. Proad creates the digital design and manufacturing files; it does not manufacture the physical board.
+[Main Proad demo on Render](https://proad-demo.onrender.com/) · [Run locally](#run-it-locally) · [Sensor sample](example-output/) · [EEPROM package](example-output/eeprom.zip)
 
-[![Proad homepage showing the Codex for circuit boards headline and the recorded repair preview.](docs/homepage.png)](https://proad-demo.onrender.com/)
+![Proad homepage with the interactive KiCad run and its verified temperature sensor layout](docs/homepage.png)
 
-[Explore the sample files](example-output/) · [Run it locally](#run-it-locally) · [See the supported designs](#what-can-it-design)
+## What changed
+
+- **Interactive homepage.** Step through a recorded run from the brief to the failed layout, repair, and verified result. Either example card opens the workspace with its brief prefilled.
+- **Redesigned workspace.** See the board take shape as KiCad runs, compare the layouts before and after a repair, and open the reports or downloads from the result. Refreshing the same tab restores the run while it remains available on the server.
+- **Two circuits.** The EEPROM export has its own device and pin connectivity checks. All 16 tested EEPROM combinations of minimum and maximum dimensions, connector edge, and mounting diagonal passed and exported.
+- **Stop and audit.** Stop interrupts the active KiCad process or optional local model request. Failed and cancelled runs retain the audit trail. Verified builds provide the fabrication files.
+
+![Redesigned Proad workspace showing the before-and-after EEPROM layouts and passed KiCad checks](docs/workspace.png)
 
 ## Live judging demo
 
@@ -16,7 +23,7 @@ A **printed circuit board (PCB)** holds electronic components and connects them 
 2. Load the **24LC256 EEPROM** example and run it. Show the new device in the design checks, then download the package and open its schematic in KiCad. The EEPROM uses SDA on pin 5 and SCL on pin 6.
 3. To show a revision, change the EEPROM connector from right to left. Compare the measured connector edge, outline, and hole centers after the revised board passes.
 
-The homepage has a recorded 95-second DS1621 repair demo.
+The homepage also includes the original 95-second DS1621 video. The screenshots above show the current interface.
 
 ## From an idea to a board
 
@@ -44,7 +51,7 @@ In the included example, KiCad found that a resistor's reserved placement area o
 
 The [sample verification report](example-output/verification.json) records **zero electrical violations and zero layout violations**, with the outline, two copper layers, connector position, mounting holes, and circuit connections all passing. The [audit trail](example-output/audit.jsonl) records the tool calls and repair.
 
-**Passing these software checks does not establish that the hardware works.** The board has not been fabricated or electrically tested.
+The samples passed software checks in KiCad and are awaiting fabrication and bench testing.
 
 ## What can it design?
 
@@ -54,7 +61,7 @@ Proad supports two validated circuit templates. Both use through-hole parts, a f
 | --- | --- |
 | Circuit | DS1621 temperature sensor or 24LC256 EEPROM |
 | Power | 3.3 V |
-| Connection | Four-pin I²C header; I²C is how the sensor communicates with another device |
+| Connection | Four-pin I²C header |
 | Connector position | Left or right edge |
 | Board size | 28–30 mm wide and 23–25 mm tall |
 | Copper layers | Two |
@@ -169,7 +176,7 @@ Run the automated tests in the configured Linux or WSL environment:
 python3 -m unittest discover -s tests -v
 ```
 
-See the [recorded run traces and test results](traces/README.md), [agent behavior](AGENT.md), and [release checks and limitations](SAFETY.md).
+The redesign release passed all 13 Python tests. Desktop and mobile browser checks exercised real board runs, result restoration, and an EEPROM revision. [Run traces and test results](traces/README.md) · [Agent behavior](AGENT.md) · [Release checks](SAFETY.md)
 
 **Development history.** The original Proad repository records the DS1621 demo and its documentation in November 2026. A separate checkout copied that source and demo on December 2, 2026. The December 17 updates include the second circuit, model-request cancellation, workspace result restoration, and evidence in `traces/`. The original Agentware coding-window dates and a commit-by-commit breakdown for that event have not been verified here.
 
