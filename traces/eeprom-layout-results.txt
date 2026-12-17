@@ -1,0 +1,16 @@
+28x23-left-opposite: passed
+28x23-left-standard: passed
+28x23-right-opposite: passed
+28x23-right-standard: passed
+28x25-left-opposite: passed
+28x25-left-standard: passed
+28x25-right-opposite: passed
+28x25-right-standard: passed
+30x23-left-opposite: passed
+30x23-left-standard: passed
+30x23-right-opposite: passed
+30x23-right-standard: passed
+30x25-left-opposite: passed
+30x25-left-standard: passed
+30x25-right-opposite: passed
+30x25-right-standard: passed

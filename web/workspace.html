@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design workspace · Proad</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body class="studio">
+<header class="studio-bar studio-wrap">
+  <a class="logo" href="/" aria-label="Proad home"><span class="mark" aria-hidden="true"></span>Proad</a>
+  <a class="button quiet" href="/">Back to overview</a>
+</header>
+<main class="studio-wrap" id="workspace">
+  <header class="studio-intro">
+    <div>
+      <h1>Design workspace</h1>
+      <p>Describe a board, follow the KiCad checks, and export your design.</p>
+    </div>
+    <a class="text-link" href="/proad-sample.zip" download>Download sample files</a>
+  </header>
+
+  <div class="studio-layout">
+    <div class="studio-task">
+      <form class="brief-pane studio-card" id="brief-form">
+        <div class="pane-heading">
+          <label for="brief">Board brief</label>
+          <select id="example" aria-label="Load an example brief">
+            <option value="">Load example</option>
+            <option value="temperature">DS1621 temperature sensor</option>
+            <option value="eeprom">24LC256 EEPROM</option>
+          </select>
+        </div>
+        <textarea id="brief" required maxlength="1500" rows="7" aria-describedby="brief-hint" placeholder="Describe your PCB and layout requirements"></textarea>
+        <p id="brief-hint" class="hint">Two-layer, 3.3 V I²C designs with two mounting holes. Choose the board size, connector edge, and mounting-hole diagonal.</p>
+        <div class="controls">
+          <button class="button primary" id="start" type="submit">Run design</button>
+          <button class="button quiet" id="stop" type="button" hidden>Stop run</button>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+      </form>
+
+      <section id="activity" class="studio-card" aria-labelledby="activity-title">
+        <h2 id="activity-title">Run activity</h2>
+        <ul id="trace" class="trace" aria-label="Run activity">
+          <li>Tool activity will appear when you run a design.</li>
+        </ul>
+        <a class="text-link" id="audit" hidden>Download audit trail</a>
+      </section>
+    </div>
+
+    <div class="studio-board">
+      <section class="result-pane" id="board-layout" aria-labelledby="layout-title">
+        <header class="studio-result-header">
+          <div>
+            <h2 id="layout-title">Board layout</h2>
+            <p id="circuit-name">DS1621 temperature sensor</p>
+          </div>
+          <div class="output-heading"><strong id="status" role="status">Ready to design</strong><span id="elapsed"></span></div>
+        </header>
+        <ol class="stages" aria-label="Design stages"><li>Design</li><li>Route</li><li>Verify</li></ol>
+        <figure id="drawing-stage" class="board-stage">
+          <figcaption id="drawing-caption">Recorded example</figcaption>
+          <img id="sample-board" src="/example-board.svg" alt="Recorded DS1621 temperature sensor board layout">
+          <svg id="drawing" role="img" aria-label="Board construction preview" viewBox="0 0 32 27" hidden></svg>
+        </figure>
+        <div id="preview" class="preview" hidden>
+          <figure id="before-panel" hidden><figcaption>Before repair</figcaption><img id="before-board" alt="Routed layout rejected by KiCad"></figure>
+          <figure><figcaption>Verified layout</figcaption><img id="board" alt="Copper traces on the verified PCB"></figure>
+        </div>
+        <div id="run-result" class="output" hidden>
+          <div id="summary" class="summary" hidden></div>
+          <p id="repair-summary" class="summary" hidden></p>
+          <div id="evidence" hidden></div>
+          <div class="controls links">
+            <a class="button primary" id="download" hidden>Download board package</a>
+            <a class="text-link" id="report-link" hidden>Open verification report</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="revision studio-card" id="revision" aria-labelledby="revision-title">
+        <h2 id="revision-title">Revise a verified board</h2>
+        <p id="revision-source">Start from the verified 30 × 25 mm DS1621 sample. Choose the cable side or change the size.</p>
+        <form id="revision-form">
+          <fieldset id="revision-controls" disabled>
+            <label>Connector edge<select id="revision-edge"><option>left</option><option>right</option></select></label>
+            <label>Width (mm)<input id="revision-width" type="number" min="28" max="30" step="any" value="30" required></label>
+            <label>Height (mm)<input id="revision-height" type="number" min="23" max="25" step="any" value="25" required></label>
+            <button class="button primary">Run revision</button>
+          </fieldset>
+        </form>
+        <p id="revision-error" role="alert"></p>
+        <div id="comparison" tabindex="-1" hidden></div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

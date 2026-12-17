@@ -1,0 +1,18 @@
+test_other_origins_cannot_start_runs (test_http.WorkspaceTests.test_other_origins_cannot_start_runs) ... ok
+test_stop_during_routing_withholds_package (test_http.WorkspaceTests.test_stop_during_routing_withholds_package) ... ok
+test_workspace_endpoints_and_export (test_http.WorkspaceTests.test_workspace_endpoints_and_export) ... ok
+test_alternate_brief_changes_actual_layout (test_proad.ProadTests.test_alternate_brief_changes_actual_layout) ... ok
+test_cancel_terminates_active_process_group (test_proad.ProadTests.test_cancel_terminates_active_process_group) ... ok
+test_cancel_terminates_pending_model_worker (test_proad.ProadTests.test_cancel_terminates_pending_model_worker) ... ok
+test_eeprom_exports_a_distinct_verified_circuit (test_proad.ProadTests.test_eeprom_exports_a_distinct_verified_circuit) ... ok
+test_invalid_and_untrusted_briefs_do_not_execute (test_proad.ProadTests.test_invalid_and_untrusted_briefs_do_not_execute) ... ok
+test_missing_and_malformed_checks_fail_closed (test_proad.ProadTests.test_missing_and_malformed_checks_fail_closed) ... ok
+test_model_is_consulted_after_the_real_violation (test_proad.ProadTests.test_model_is_consulted_after_the_real_violation) ... ok
+test_reference_run_recovers_and_exports (test_proad.ProadTests.test_reference_run_recovers_and_exports) ... ok
+test_run_timeout_terminates_active_tool (test_proad.ProadTests.test_run_timeout_terminates_active_tool) ... ok
+test_unseen_wording_and_decimal_dimensions (test_proad.ProadTests.test_unseen_wording_and_decimal_dimensions) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 78.337s
+
+OK
