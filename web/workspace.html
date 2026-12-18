@@ -61,6 +61,11 @@
           <div class="output-heading"><strong id="status" role="status">Ready to design</strong><span id="elapsed"></span></div>
         </header>
         <ol class="stages" aria-label="Design stages"><li>Design</li><li>Route</li><li>Verify</li></ol>
+        <div id="view-switch" class="view-switch" role="group" aria-label="Board display">
+          <button id="show-layout" class="button quiet" type="button" aria-pressed="true">Layout</button>
+          <button id="show-model" class="button quiet" type="button" aria-pressed="false" aria-describedby="model-hint" disabled>3D View</button>
+          <span id="model-hint" role="status">Available after a board passes verification.</span>
+        </div>
         <figure id="drawing-stage" class="board-stage">
           <figcaption id="drawing-caption" hidden></figcaption>
           <div class="empty-canvas" id="empty-canvas">
@@ -69,10 +74,6 @@
           </div>
           <svg id="drawing" role="img" aria-label="Board construction preview" viewBox="0 0 32 27" hidden></svg>
         </figure>
-        <div id="view-switch" class="view-switch" role="group" aria-label="Board display" hidden>
-          <button id="show-layout" class="button quiet" type="button" aria-pressed="true">Layout</button>
-          <button id="show-model" class="button quiet" type="button" aria-pressed="false">3D View</button>
-        </div>
         <board-viewer id="run-model" hidden></board-viewer>
         <div id="preview" class="preview" hidden>
           <figure id="before-panel" hidden><figcaption>Before repair</figcaption><img id="before-board" alt="Routed layout rejected by KiCad"></figure>

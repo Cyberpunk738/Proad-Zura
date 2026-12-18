@@ -9,6 +9,13 @@ const statusText = get("status");
 const trace = get("trace");
 const viewer = get("run-model");
 
+function updateModelAvailability(available, hint) {
+  get("show-model").disabled = !available;
+  const message = get("model-hint");
+  message.textContent = hint;
+  message.hidden = !hint;
+}
+
 function setBoardView(useModel) {
   get("preview").hidden = useModel;
   viewer.hidden = !useModel;
@@ -16,7 +23,9 @@ function setBoardView(useModel) {
   get("show-model").setAttribute("aria-pressed", String(useModel));
 }
 
-get("show-layout").addEventListener("click", () => setBoardView(false));
+get("show-layout").addEventListener("click", () => {
+  if (!get("run-result").hidden) setBoardView(false);
+});
 get("show-model").addEventListener("click", async () => {
   setBoardView(true);
   try {
@@ -151,7 +160,8 @@ function render(run) {
     get("drawing-stage").hidden = true;
     get("run-result").hidden = false;
     setBoardView(false);
-    get("view-switch").hidden = !run.report.preview_3d;
+    updateModelAvailability(Boolean(run.report.preview_3d),
+      run.report.preview_3d ? "" : "No 3D export for this run. Try a new design.");
     viewer.dataset.url = path + "/model";
     viewer.dataset.parts = JSON.stringify(run.report.parts || {});
     get("board").src = path + "/board";
@@ -214,9 +224,12 @@ async function startRun(text, parent) {
     trace.replaceChildren();
     clearDrawing();
     get("drawing-stage").hidden = false;
+    updateModelAvailability(false, "Available after a board passes verification.");
+    get("show-layout").setAttribute("aria-pressed", "true");
+    get("show-model").setAttribute("aria-pressed", "false");
     delete viewer.dataset.url;
     viewer.removeAttribute("src");
-    for (const id of ["audit", "preview", "comparison", "run-result", "view-switch", "run-model"]) get(id).hidden = true;
+    for (const id of ["audit", "preview", "comparison", "run-result", "run-model"]) get(id).hidden = true;
     if (parent) {
       brief.value = text;
       get("workspace").scrollIntoView();

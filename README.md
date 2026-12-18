@@ -6,15 +6,15 @@ Describe your board in plain English. Proad creates the schematic, routes the co
 
 Proad supports two 3.3 V I²C designs today, a **DS1621 temperature sensor** and a **24LC256 EEPROM breakout**. Successful runs also export Gerbers, a drill file, a bill of materials, verification evidence, and a 3D GLB when the preview is available.
 
-[Build your first board](https://proad-demo.onrender.com/workspace) · [Watch a board come together](https://proad-demo.onrender.com/#workflow) · [Run locally](#run-it-locally) · [Sensor sample](example-output/) · [EEPROM package](example-output/eeprom.zip)
+[Build your first board](https://proad-demo.onrender.com/workspace) · [Watch the demo](https://proad-demo.onrender.com/#demo) · [Explore the walkthrough](https://proad-demo.onrender.com/#workflow) · [Run locally](#run-it-locally) · [Sensor sample](example-output/) · [EEPROM package](example-output/eeprom.zip)
 
-![Proad homepage with the landscape hero and verified DS1621 board](docs/homepage.png)
+![Proad homepage with the landscape hero and demo link](docs/homepage.png)
 
 ## What changed
 
 - **Interactive homepage.** Play a recorded run from the brief through the KiCad schematic, animated copper routing, repair, interactive 3D assembly, and verified export. Either example card opens the workspace with its brief prefilled.
 - **Redesigned workspace.** The board canvas opens empty with a prefilled example brief in the side panel. See the board take shape as KiCad runs, compare the layouts before and after a repair, and open the reports or downloads from the result. Refreshing the same tab restores the run while it remains available on the server.
-- **Inspect in 3D.** Open **3D View** after verification. Orbit or zoom the generated board, switch to top or bottom, toggle component bodies, or click a part to inspect its reference, value, and footprint.
+- **Inspect in 3D.** The **3D View** tab is visible from the start and becomes available after verification. Orbit or zoom the generated board, switch to top or bottom, toggle component bodies, or click a part to inspect its reference, value, and footprint.
 - **Two circuits.** The EEPROM export has its own device and pin connectivity checks. All 16 tested EEPROM combinations of minimum and maximum dimensions, connector edge, and mounting diagonal passed and exported.
 - **Stop and audit.** Stop interrupts the active KiCad process or optional local model request. Failed and cancelled runs retain the audit trail. Verified builds provide the fabrication files.
 

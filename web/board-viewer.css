@@ -12,3 +12,6 @@ board-viewer { display: block; min-width: 0; }
 .view-switch { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 15px; background: #fff; border-bottom: 1px solid var(--line); }
 #tour-assembly { background: #f8fbf9; border: 1px solid #d5e2db; border-radius: 7px; overflow: hidden; }
 #tour-assembly .model-stage { height: clamp(225px, 26vw, 340px); }
+.view-switch { align-items: center; }
+#model-hint { color: var(--muted); font-size: 12px; }
+.view-switch .button:disabled { cursor: default; }
