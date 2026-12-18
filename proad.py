@@ -228,8 +228,12 @@ def stop_process(process):
     process.poll()
 
 
+MODEL_EXPORT_TIMEOUT = 30
+DEFAULT_RUN_TIMEOUT = 85 + MODEL_EXPORT_TIMEOUT
+
+
 class Run:
-    def __init__(self, directory, brief, model=None, timeout=85):
+    def __init__(self, directory, brief, model=None, timeout=DEFAULT_RUN_TIMEOUT):
         self.directory = directory.resolve()
         self.directory.mkdir(parents=True,exist_ok=False)
         self.brief, self.model, self.timeout = brief, model, timeout
@@ -475,23 +479,26 @@ class Run:
             raise Failed("Fabrication package is incomplete.")
         model_path = release / "board.glb"
         results["preview_3d"] = False
+        model_error = ""
         try:
             code = self.command(
                 [KICAD, "pcb", "export", "glb", "-D", f"KICAD9_3DMODEL_DIR={ROOT / 'models'}",
                  "--include-tracks", "--include-pads", "--include-silkscreen", "--include-soldermask",
                  "-o", "release/board.glb", "proad.kicad_pcb"],
-                room, env, attempt, "model-3d", tool_timeout=6,
+                room, env, attempt, "model-3d", tool_timeout=MODEL_EXPORT_TIMEOUT,
             )
             model_log = (room / "model-3d.log").read_text(errors="replace")
             results["preview_3d"] = (
                 code == 0 and model_path.is_file() and model_path.stat().st_size > 20
                 and "Could not add 3D model" not in model_log
             )
-        except (Failed, OSError):
+        except (Failed, OSError) as error:
             self.guard()
+            model_error = str(error)
         if not results["preview_3d"]:
             model_path.unlink(missing_ok=True)
-            self.event("3D preview unavailable; verified design files are ready", attempt=attempt)
+            self.event("3D preview unavailable; verified design files are ready", attempt=attempt,
+                       reason=model_error or "KiCad could not export the complete assembled board.")
         results["parts"] = {
             part.attrib["ref"]: {
                 "value": part.findtext("value", ""),
@@ -572,6 +579,7 @@ def serve(port, output, model, public_url=None):
                      "/example-schematic.svg":("example-schematic.svg","image/svg+xml"),
                      "/example-routing.svg":("example-routing.svg","image/svg+xml"),
                      "/hero-landscape.webp":("hero-landscape.webp","image/webp"),
+                     "/workspace-hero.webp":("workspace-hero.webp","image/webp"),
                      "/example-eeprom.svg":("example-eeprom.svg","image/svg+xml"),
                      "/example-before.svg":("example-before.svg","image/svg+xml"),
                      "/demo-poster.jpg":("demo-poster.jpg","image/jpeg")}

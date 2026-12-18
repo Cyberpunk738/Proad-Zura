@@ -29,7 +29,7 @@
 .marketing .quiet { border-color: #97aaa3; }
 .marketing .quiet:hover { background: #e3eee8; }
 .marketing a:not(.button):hover { text-decoration: underline; text-underline-offset: 4px; }
-.hero-message { padding: clamp(36px, 7vw, 90px) 0 clamp(125px, 19vw, 245px); text-align: center; }
+.hero-message { padding: clamp(36px, 7vw, 90px) 0 26px; text-align: center; }
 .hero-message h1 {
   max-width: 20ch;
   margin-inline: auto;
@@ -47,6 +47,17 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+.hero-workspace {
+  width: min(1060px, calc(100% - 42px));
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid #ffffffda;
+  border-radius: 12px;
+  box-shadow: 0 24px 64px #142f3450;
+  overflow: hidden;
+}
+.hero-workspace img { display: block; width: 100%; height: auto; }
 
 .marketing main h2 { font: 400 clamp(36px, 5vw, 66px)/.99 Georgia, serif; letter-spacing: -.06em; }
 .tour, .examples, .faq-section { padding-block: clamp(48px, 7vw, 92px); }

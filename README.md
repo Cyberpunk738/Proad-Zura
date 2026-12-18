@@ -8,7 +8,7 @@ Proad supports two 3.3 V I²C designs today, a **DS1621 temperature sensor** and
 
 [Build your first board](https://proad-demo.onrender.com/workspace) · [Watch the demo](https://proad-demo.onrender.com/#demo) · [Explore the walkthrough](https://proad-demo.onrender.com/#workflow) · [Run locally](#run-it-locally) · [Sensor sample](example-output/) · [EEPROM package](example-output/eeprom.zip)
 
-![Proad homepage with the landscape hero and demo link](docs/homepage.png)
+![Proad homepage with the verified workspace in 3D below the hero text](docs/homepage.png)
 
 ## What changed
 
