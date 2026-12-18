@@ -13,6 +13,7 @@ RUN apt-get update \
 WORKDIR /app
 COPY proad.py cad.py ./
 COPY web/ web/
+COPY models/ models/
 
 ENV HOME=/home/proad PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 USER 10001:10001

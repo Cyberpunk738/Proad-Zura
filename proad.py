@@ -194,6 +194,7 @@ def topology(path, circuit="temperature"):
     }[circuit]
     if actual != expected_nets or root.findtext("./components/comp[@ref='U1']/value") != expected_value:
         raise Failed(f"Schematic connectivity or device does not match the {expected_value} circuit.")
+    return root.findall("./components/comp")
 
 
 def check_report(path, report_type):
@@ -275,11 +276,11 @@ class Run:
         if time.monotonic() >= self.started + self.timeout:
             raise Failed("Run exceeded its time limit.")
 
-    def command(self, args, room, env, attempt, name):
+    def command(self, args, room, env, attempt, name, tool_timeout=22):
         self.guard()
         log = room/f"{name}.log"
         event = self.event("Tool started",tool=name,attempt=attempt,command=args)
-        deadline = min(self.started+self.timeout,time.monotonic()+22)
+        deadline = min(self.started+self.timeout,time.monotonic()+tool_timeout)
         with log.open("w") as output:
             process = subprocess.Popen(args,cwd=room,env=env,stdout=output,stderr=subprocess.STDOUT,
                                        start_new_session=True)
@@ -447,7 +448,7 @@ class Run:
         geometry = json.loads((room/"geometry.json").read_text())
         self.require([KICAD,"sch","export","netlist","--format","kicadxml","-o","net.xml","proad.kicad_sch"],
                      room,env,attempt,"netlist")
-        topology(room/"net.xml", spec["circuit"])
+        components = topology(room/"net.xml", spec["circuit"])
         self.event("Board dimensions, layout requirements and circuit pin connections verified",attempt=attempt)
         results.update(geometry)
         results["attempt"] = attempt
@@ -472,6 +473,32 @@ class Run:
         if sum(item.suffix == ".gbr" and item.stat().st_size > 0 for item in fabrication) < 6 or not any(
                 item.suffix == ".drl" and item.stat().st_size > 0 for item in fabrication):
             raise Failed("Fabrication package is incomplete.")
+        model_path = release / "board.glb"
+        results["preview_3d"] = False
+        try:
+            code = self.command(
+                [KICAD, "pcb", "export", "glb", "-D", f"KICAD9_3DMODEL_DIR={ROOT / 'models'}",
+                 "--include-tracks", "--include-pads", "--include-silkscreen", "--include-soldermask",
+                 "-o", "release/board.glb", "proad.kicad_pcb"],
+                room, env, attempt, "model-3d", tool_timeout=6,
+            )
+            model_log = (room / "model-3d.log").read_text(errors="replace")
+            results["preview_3d"] = (
+                code == 0 and model_path.is_file() and model_path.stat().st_size > 20
+                and "Could not add 3D model" not in model_log
+            )
+        except (Failed, OSError):
+            self.guard()
+        if not results["preview_3d"]:
+            model_path.unlink(missing_ok=True)
+            self.event("3D preview unavailable; verified design files are ready", attempt=attempt)
+        results["parts"] = {
+            part.attrib["ref"]: {
+                "value": part.findtext("value", ""),
+                "footprint": part.findtext("footprint", ""),
+            }
+            for part in components if part.findtext("footprint")
+        }
         (release/"verification.json").write_text(json.dumps(results,indent=2))
         return results
 
@@ -537,6 +564,9 @@ def serve(port, output, model, public_url=None):
                      "/landing.js":("landing.js","text/javascript"),
                      "/landing.css":("landing.css","text/css"),
                      "/style.css":("style.css","text/css"),"/app.js":("app.js","text/javascript"),
+                     "/board-viewer.js":("board-viewer.js","text/javascript"),
+                     "/board-viewer.css":("board-viewer.css","text/css"),
+                     "/example-sensor.glb":("example-sensor.glb","model/gltf-binary"),
                      "/sample-verification.json":("sample-verification.json","application/json"),
                      "/example-board.svg":("example-board.svg","image/svg+xml"),
                      "/example-schematic.svg":("example-schematic.svg","image/svg+xml"),
@@ -545,11 +575,13 @@ def serve(port, output, model, public_url=None):
                      "/example-eeprom.svg":("example-eeprom.svg","image/svg+xml"),
                      "/example-before.svg":("example-before.svg","image/svg+xml"),
                      "/demo-poster.jpg":("demo-poster.jpg","image/jpeg")}
+            for name in ("three.module.min.js", "OrbitControls.js", "GLTFLoader.js", "BufferGeometryUtils.js"):
+                pages["/vendor/" + name] = ("vendor/" + name, "text/javascript")
             path = "/workspace" if urlsplit(self.path).path == "/workspace" else self.path
             if path in pages:
                 filename, mime = pages[path]
                 return self.reply(200,(ROOT/"web"/filename).read_bytes(),mime)
-            match = re.fullmatch(r"/api/runs/([0-9a-f]{32})(?:/(board|before|download|trace|report))?",self.path)
+            match = re.fullmatch(r"/api/runs/([0-9a-f]{32})(?:/(board|before|download|trace|report|model))?",self.path)
             if not match or match[1] not in runs:
                 return self.reply(404,{"error":"Run not found."})
             run, resource = runs[match[1]], match[2]
@@ -565,6 +597,10 @@ def serve(port, output, model, public_url=None):
                 return self.reply(200,(directory/"verification.json").read_bytes(),"application/json")
             if resource == "board":
                 return self.reply(200,(directory/"board.svg").read_bytes(),"image/svg+xml")
+            if resource == "model":
+                if not run.report.get("preview_3d"):
+                    return self.reply(404, {"error": "No 3D preview is available."})
+                return self.reply(200, (directory / "board.glb").read_bytes(), "model/gltf-binary")
             if resource == "before":
                 if not run.report.get("before_preview"):
                     return self.reply(404,{"error":"No repair preview is available."})

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Design workspace · Proad</title>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/board-viewer.css">
 <script defer src="/app.js"></script>
 </head>
 <body class="studio">
@@ -68,6 +69,11 @@
           </div>
           <svg id="drawing" role="img" aria-label="Board construction preview" viewBox="0 0 32 27" hidden></svg>
         </figure>
+        <div id="view-switch" class="view-switch" role="group" aria-label="Board display" hidden>
+          <button id="show-layout" class="button quiet" type="button" aria-pressed="true">Layout</button>
+          <button id="show-model" class="button quiet" type="button" aria-pressed="false">3D View</button>
+        </div>
+        <board-viewer id="run-model" hidden></board-viewer>
         <div id="preview" class="preview" hidden>
           <figure id="before-panel" hidden><figcaption>Before repair</figcaption><img id="before-board" alt="Routed layout rejected by KiCad"></figure>
           <figure><figcaption>Verified layout</figcaption><img id="board" alt="Copper traces on the verified PCB"></figure>

@@ -7,6 +7,25 @@ const form = get("brief-form");
 const brief = get("brief");
 const statusText = get("status");
 const trace = get("trace");
+const viewer = get("run-model");
+
+function setBoardView(useModel) {
+  get("preview").hidden = useModel;
+  viewer.hidden = !useModel;
+  get("show-layout").setAttribute("aria-pressed", String(!useModel));
+  get("show-model").setAttribute("aria-pressed", String(useModel));
+}
+
+get("show-layout").addEventListener("click", () => setBoardView(false));
+get("show-model").addEventListener("click", async () => {
+  setBoardView(true);
+  try {
+    await import("/board-viewer.js");
+    if (!viewer.hasAttribute("src") && viewer.dataset.url) viewer.setAttribute("src", viewer.dataset.url);
+  } catch {
+    viewer.textContent = "The 3D viewer could not load. The verified layout and download are still available.";
+  }
+});
 const state = { id: null, timer: null, sequence: 0, active: false };
 const coordinates = values => values.map(value => Number(value.toFixed(2))).join(", ");
 
@@ -131,7 +150,10 @@ function render(run) {
   if (run.status === "passed" && run.report) {
     get("drawing-stage").hidden = true;
     get("run-result").hidden = false;
-    get("preview").hidden = false;
+    setBoardView(false);
+    get("view-switch").hidden = !run.report.preview_3d;
+    viewer.dataset.url = path + "/model";
+    viewer.dataset.parts = JSON.stringify(run.report.parts || {});
     get("board").src = path + "/board";
     get("preview").classList.toggle("comparison", !!run.report.before_preview);
     get("before-panel").hidden = !run.report.before_preview;
@@ -192,7 +214,9 @@ async function startRun(text, parent) {
     trace.replaceChildren();
     clearDrawing();
     get("drawing-stage").hidden = false;
-    for (const id of ["audit", "preview", "comparison", "run-result"]) get(id).hidden = true;
+    delete viewer.dataset.url;
+    viewer.removeAttribute("src");
+    for (const id of ["audit", "preview", "comparison", "run-result", "view-switch", "run-model"]) get(id).hidden = true;
     if (parent) {
       brief.value = text;
       get("workspace").scrollIntoView();

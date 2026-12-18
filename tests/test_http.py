@@ -74,10 +74,14 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(result["report"]["attempt"],2)
         self.assertIn(b"<svg",self.request(path+"/board"))
         self.assertIn(b"<svg",self.request(path+"/before"))
+        self.assertTrue(result["report"]["preview_3d"])
+        self.assertIn("PinHeader", result["report"]["parts"]["J1"]["footprint"])
+        self.assertTrue(self.request(path+"/model").startswith(b"glTF"))
         self.assertIn(b"Tool finished",self.request(path+"/trace"))
         with ZipFile(BytesIO(self.request(path+"/download"))) as export:
             self.assertIn("proad.kicad_pcb",export.namelist())
             self.assertIn("audit.jsonl",export.namelist())
+            self.assertTrue(export.read("board.glb").startswith(b"glTF"))
             self.assertIn("repair-source-drc.json",export.namelist())
             self.assertIsNone(export.testzip())
 
@@ -96,6 +100,9 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(result["status"],"cancelled")
         with self.assertRaises(HTTPError) as failure:
             self.request(path+"/download")
+        self.assertEqual(failure.exception.code,409)
+        with self.assertRaises(HTTPError) as failure:
+            self.request(path+"/model")
         self.assertEqual(failure.exception.code,409)
 
     def test_other_origins_cannot_start_runs(self):

@@ -1,0 +1,14 @@
+board-viewer { display: block; min-width: 0; }
+.model-toolbar { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px; background: #f8fbf9; }
+.model-toolbar .button { min-height: 35px; font-size: 12px; padding: 4px 8px; }
+.model-toolbar [aria-pressed="true"], .view-switch [aria-pressed="true"] { background: #d7e9dc; color: #173b30; }
+.model-stage { height: clamp(240px, 38vw, 430px); background: #e8f1eb; }
+.model-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.model-footer { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: #f8fbf9; padding: 8px; font-size: 12px; }
+.model-footer select { max-width: 100%; }
+.model-part { overflow-wrap: anywhere; }
+.model-status { padding: 7px 9px; font-size: 13px; }
+.model-status:empty, board-viewer:not([src]) .model-status { display: none; }
+.view-switch { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 15px; background: #fff; border-bottom: 1px solid var(--line); }
+#tour-assembly { background: #f8fbf9; border: 1px solid #d5e2db; border-radius: 7px; overflow: hidden; }
+#tour-assembly .model-stage { height: clamp(225px, 26vw, 340px); }

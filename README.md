@@ -4,7 +4,7 @@
 
 Describe your board in plain English. Proad creates the schematic, routes the copper traces, and shows you what passed in KiCad. Download an editable KiCad project when the checks pass.
 
-Proad supports two 3.3 V I²C designs today, a **DS1621 temperature sensor** and a **24LC256 EEPROM breakout**. Successful runs also export Gerbers, a drill file, a bill of materials, and verification evidence.
+Proad supports two 3.3 V I²C designs today, a **DS1621 temperature sensor** and a **24LC256 EEPROM breakout**. Successful runs also export Gerbers, a drill file, a bill of materials, verification evidence, and a 3D GLB when the preview is available.
 
 [Build your first board](https://proad-demo.onrender.com/workspace) · [Watch a board come together](https://proad-demo.onrender.com/#workflow) · [Run locally](#run-it-locally) · [Sensor sample](example-output/) · [EEPROM package](example-output/eeprom.zip)
 
@@ -12,8 +12,9 @@ Proad supports two 3.3 V I²C designs today, a **DS1621 temperature sensor** and
 
 ## What changed
 
-- **Interactive homepage.** Play a recorded run from the brief through the KiCad schematic, animated copper routing, repair, and verified export. Either example card opens the workspace with its brief prefilled.
+- **Interactive homepage.** Play a recorded run from the brief through the KiCad schematic, animated copper routing, repair, interactive 3D assembly, and verified export. Either example card opens the workspace with its brief prefilled.
 - **Redesigned workspace.** The board canvas opens empty with a prefilled example brief in the side panel. See the board take shape as KiCad runs, compare the layouts before and after a repair, and open the reports or downloads from the result. Refreshing the same tab restores the run while it remains available on the server.
+- **Inspect in 3D.** Open **3D View** after verification. Orbit or zoom the generated board, switch to top or bottom, toggle component bodies, or click a part to inspect its reference, value, and footprint.
 - **Two circuits.** The EEPROM export has its own device and pin connectivity checks. All 16 tested EEPROM combinations of minimum and maximum dimensions, connector edge, and mounting diagonal passed and exported.
 - **Stop and audit.** Stop interrupts the active KiCad process or optional local model request. Failed and cancelled runs retain the audit trail. Verified builds provide the fabrication files.
 
@@ -21,11 +22,13 @@ Proad supports two 3.3 V I²C designs today, a **DS1621 temperature sensor** and
 
 ## Live judging demo
 
-1. In the workspace, load the **DS1621 temperature sensor** example and run it. Show the first KiCad finding, the measured resistor move, and the verification report after rerouting.
-2. Load the **24LC256 EEPROM** example and run it. Show the new device in the design checks, then download the package and open its schematic in KiCad. The EEPROM uses SDA on pin 5 and SCL on pin 6.
-3. To show a revision, change the EEPROM connector from right to left. Compare the measured connector edge, outline, and hole centers after the revised board passes.
+1. In the workspace, load the **DS1621 temperature sensor** example and run it. Inspect the first KiCad finding, the measured resistor move, and the verification report after rerouting.
+2. Open **3D View**. Toggle **Bare board**, replay the assembly, and select **J1** to inspect the header. Drag to orbit, scroll to zoom, or use a preset camera.
+3. Revise the connector from right to left, then open the new verified board in 3D and compare J1's position.
 
-The homepage also includes the original 95-second DS1621 video. The screenshots above show the current interface.
+[Watch the recorded workspace demo](web/proad-demo.mp4).
+
+![Verified sensor board in the workspace 3D viewer with J1 selected](docs/workspace-3d.png)
 
 ## From an idea to a board
 
@@ -80,6 +83,7 @@ Download the [verified EEPROM package](example-output/eeprom.zip) or open the [t
 | Output | What it is for | Sample |
 | --- | --- | --- |
 | Board preview | See the layout in a browser. | [board.svg](example-output/board.svg) |
+| Assembled 3D preview | Inspect the board, parts, and copper in the browser or in a GLB-compatible viewer. | [Sensor GLB](web/example-sensor.glb) |
 | Editable KiCad files | Open and change the circuit diagram and board layout in KiCad. | [Project](example-output/proad.kicad_pro), [schematic](example-output/proad.kicad_sch), [board](example-output/proad.kicad_pcb) |
 | Bill of materials (BOM) | See the list of electronic parts. | [bom.csv](example-output/bom.csv) |
 | Gerbers and drill file | Describe the board layers and holes for a board manufacturer. | [fabrication/](example-output/fabrication/) |
@@ -124,9 +128,9 @@ Open **[http://127.0.0.1:8080](http://127.0.0.1:8080)** in your browser.
 1. Select **Open workspace**, then choose a circuit from **Load example** to fill in a supported brief.
 2. Select **Run design** and follow the Design, Route, and Verify stages.
 3. Inspect the board preview and check results. When a targeted repair succeeds, the workspace shows the before and after layouts.
-4. Select **Download board package** to save the ZIP. You can also download the audit trail.
+4. Open **3D View** after verification to inspect the generated assembly. Select **Download board package** to save the ZIP, or download the audit trail on its own.
 
-The default mode needs no model credentials or internet connection once KiCad is installed.
+The default mode needs no model credentials or internet connection once KiCad is installed. The four component models used by the templates and the browser viewer ship with Proad. Interactive 3D requires WebGL. If the preview is unavailable, the verified layout and KiCad files remain accessible.
 
 ## For developers
 
@@ -194,4 +198,4 @@ Render supplies the external URL and port. The demo allows one board generation 
 
 ## License
 
-Proad source is [MIT licensed](LICENSE). KiCad libraries are host dependencies, and the sample contains symbols and footprints embedded by the tools. See [KiCad library licensing](https://www.kicad.org/libraries/license/).
+Proad source is [MIT licensed](LICENSE). KiCad libraries are host dependencies, and the sample contains symbols and footprints embedded by the tools. The bundled KiCad STEP models come from the 9.0.2 library and retain their license. The browser viewer uses Three.js 0.160.1 under MIT. [KiCad model license](models/LICENSE.md) · [KiCad 9.0.2 model source](https://gitlab.com/kicad/libraries/kicad-packages3D/-/tree/9.0.2) · [Three.js license](web/vendor/three-LICENSE.txt)
