@@ -233,10 +233,11 @@ DEFAULT_RUN_TIMEOUT = 85 + MODEL_EXPORT_TIMEOUT
 
 
 class Run:
-    def __init__(self, directory, brief, model=None, timeout=DEFAULT_RUN_TIMEOUT):
+    def __init__(self, directory, brief, model=None, timeout=DEFAULT_RUN_TIMEOUT, connector_lock=None):
         self.directory = directory.resolve()
         self.directory.mkdir(parents=True,exist_ok=False)
         self.brief, self.model, self.timeout = brief, model, timeout
+        self.connector_lock = connector_lock
         self.id = self.directory.name
         self.events, self.status, self.stage = [], "queued", "Design"
         self.cancelled, self.lock = threading.Event(), threading.RLock()
@@ -266,13 +267,16 @@ class Run:
     def snapshot(self):
         with self.lock:
             elapsed = (self.finished or time.monotonic()) - self.started if self.started else 0
-            drawing = []
-            source = self.directory/f"attempt-{self.drawing_attempt}"/"drawing.jsonl"
-            if source.is_file():
-                with source.open(encoding="utf-8") as stream:
-                    drawing = [json.loads(line) for line in stream if line.endswith("\n")]
+            drawing = self.drawing(self.drawing_attempt)
             return {"drawing":drawing,"drawing_attempt":self.drawing_attempt,"id":self.id,"status":self.status,"stage":self.stage,
                     "elapsed":round(elapsed,1),"events":self.events.copy(),"report":self.report}
+
+    def drawing(self, attempt):
+        source = self.directory/f"attempt-{attempt}"/"drawing.jsonl"
+        if not source.is_file():
+            return []
+        with source.open(encoding="utf-8") as stream:
+            return [json.loads(line) for line in stream if line.endswith("\n")]
 
     def guard(self):
         if self.cancelled.is_set():
@@ -332,6 +336,8 @@ class Run:
             self.event("Run started")
             self.guard()
             spec = brief_spec(self.brief)
+            if self.connector_lock is not None:
+                spec["connector_lock"] = self.connector_lock
             self.event("Board requirements validated",requirements=spec)
             env = run_config(self.directory)
             profile, *fallbacks = [0,1,2] if spec["edge"] == "right" else [2,1,0]
@@ -427,6 +433,8 @@ class Run:
             return [CAD_PYTHON,str(ROOT/"cad.py"),stage,str(room),"--attempt",str(profile)]
 
         self.require(cad("design"),room,env,attempt,"generate")
+        self.require([KICAD,"sch","export","svg","--exclude-drawing-sheet","--no-background-color",
+                      "-o",str(room),"proad.kicad_sch"],room,env,attempt,"schematic-preview")
         self.stage = "Route"
         self.require(cad("route"),room,env,attempt,"route")
         self.stage = "Verify"
@@ -442,7 +450,15 @@ class Run:
                 raise Failed(f"KiCad {kind.upper()} failed to run (exit {code}).")
             violations = check_report(room/f"{kind}.json",kind)
             self.event(f"{kind.upper()} report read",attempt=attempt,violations=len(violations),
-                       issues=[item.get("description","") for item in violations[:12]])
+                       issues=[item.get("description","") for item in violations[:12]],
+                       findings=[{
+                           "description": item.get("description", ""),
+                           "positions": [[pos["x"], pos["y"]] for subject in item.get("items", [])
+                                         if isinstance(subject, dict) and isinstance(pos := subject.get("pos"), dict)
+                                         and all(type(pos.get(axis)) in (int, float) and math.isfinite(pos[axis])
+                                                 for axis in ("x", "y"))],
+                       } for item in violations[:12] if isinstance(item.get("items", []), list)],
+                       view="schematic" if kind == "erc" else "pcb")
             if kind == "drc" and violations:
                 raise LayoutRejected(violations)
             if code or violations:
@@ -460,7 +476,7 @@ class Run:
         results["board_sha256"] = hashlib.sha256((room/"proad.kicad_pcb").read_bytes()).hexdigest()
         release = room/"release"
         release.mkdir()
-        for key in ("proad.kicad_sch","proad.kicad_pcb","proad.kicad_pro","erc.json","drc.json","brief.json","net.xml"):
+        for key in ("proad.kicad_sch","proad.kicad_pcb","proad.kicad_pro","erc.json","drc.json","brief.json","net.xml","proad.svg"):
             shutil.copyfile(room/key,release/key)
         commands = (
             ("bom",["sch","export","bom","-o","release/bom.csv","proad.kicad_sch"]),
@@ -566,10 +582,24 @@ def serve(port, output, model, public_url=None):
                 return self.demo_video()
             if self.path == "/proad-sample.zip":
                 return self.reply(200,(ROOT/"web"/"proad-sample.zip").read_bytes(),"application/zip","proad-sample.zip")
-            pages = {"/":("index.html","text/html; charset=utf-8"),
-                     "/workspace":("workspace.html","text/html; charset=utf-8"),
+            path = urlsplit(self.path).path
+            marketing = {"/":"index.html","/product":"product.html",
+                         "/examples":"examples.html","/docs":"guide.html"}
+            if path in marketing:
+                web = ROOT/"web"
+                content = (web/marketing[path]).read_text(encoding="utf-8")
+                for name in ("header","footer"):
+                    partial = (web/f"site-{name}.html").read_text(encoding="utf-8")
+                    content = content.replace(f"<!-- site-{name} -->",partial)
+                if path == "/":
+                    reel = (web/"product-reel.html").read_text(encoding="utf-8")
+                    content = content.replace("<!-- product-reel -->",reel)
+                return self.reply(200,content.encode("utf-8"),"text/html; charset=utf-8")
+            pages = {"/workspace":("workspace.html","text/html; charset=utf-8"),
                      "/landing.js":("landing.js","text/javascript"),
+                     "/site.js":("site.js","text/javascript"),
                      "/landing.css":("landing.css","text/css"),
+                     "/manrope-latin.woff2":("manrope-latin.woff2","font/woff2"),
                      "/style.css":("style.css","text/css"),"/app.js":("app.js","text/javascript"),
                      "/board-viewer.js":("board-viewer.js","text/javascript"),
                      "/board-viewer.css":("board-viewer.css","text/css"),
@@ -580,16 +610,27 @@ def serve(port, output, model, public_url=None):
                      "/example-routing.svg":("example-routing.svg","image/svg+xml"),
                      "/hero-landscape.webp":("hero-landscape.webp","image/webp"),
                      "/workspace-hero.webp":("workspace-hero.webp","image/webp"),
+                     "/workspace-hero-mobile.webp":("workspace-hero-mobile.webp","image/webp"),
                      "/example-eeprom.svg":("example-eeprom.svg","image/svg+xml"),
                      "/example-before.svg":("example-before.svg","image/svg+xml"),
                      "/demo-poster.jpg":("demo-poster.jpg","image/jpeg")}
             for name in ("three.module.min.js", "OrbitControls.js", "GLTFLoader.js", "BufferGeometryUtils.js"):
                 pages["/vendor/" + name] = ("vendor/" + name, "text/javascript")
-            path = "/workspace" if urlsplit(self.path).path == "/workspace" else self.path
             if path in pages:
                 filename, mime = pages[path]
                 return self.reply(200,(ROOT/"web"/filename).read_bytes(),mime)
-            match = re.fullmatch(r"/api/runs/([0-9a-f]{32})(?:/(board|before|download|trace|report|model))?",self.path)
+            attempt = re.fullmatch(r"/api/runs/([0-9a-f]{32})/attempts/([1-4])(?:/(schematic))?", self.path)
+            if attempt:
+                run = runs.get(attempt[1])
+                if run and int(attempt[2]) <= run.drawing_attempt:
+                    number = int(attempt[2])
+                    if not attempt[3]:
+                        return self.reply(200, {"drawing": run.drawing(number)})
+                    schematic = run.directory/f"attempt-{number}"/"proad.svg"
+                    if schematic.is_file():
+                        return self.reply(200, schematic.read_bytes(), "image/svg+xml")
+                return self.reply(404, {"error": "Design attempt unavailable."})
+            match = re.fullmatch(r"/api/runs/([0-9a-f]{32})(?:/(board|before|download|trace|report|model|bom|schematic|schematic-preview|fabrication))?",self.path)
             if not match or match[1] not in runs:
                 return self.reply(404,{"error":"Run not found."})
             run, resource = runs[match[1]], match[2]
@@ -605,6 +646,12 @@ def serve(port, output, model, public_url=None):
                 return self.reply(200,(directory/"verification.json").read_bytes(),"application/json")
             if resource == "board":
                 return self.reply(200,(directory/"board.svg").read_bytes(),"image/svg+xml")
+            if resource == "bom":
+                return self.reply(200,(directory/"bom.csv").read_bytes(),"text/csv; charset=utf-8","proad-bom.csv")
+            if resource == "schematic-preview":
+                return self.reply(200,(directory/"proad.svg").read_bytes(),"image/svg+xml")
+            if resource == "schematic":
+                return self.reply(200,(directory/"proad.kicad_sch").read_bytes(),"application/octet-stream","proad.kicad_sch")
             if resource == "model":
                 if not run.report.get("preview_3d"):
                     return self.reply(404, {"error": "No 3D preview is available."})
@@ -617,11 +664,19 @@ def serve(port, output, model, public_url=None):
             from zipfile import ZIP_DEFLATED, ZipFile
             package = BytesIO()
             with ZipFile(package,"w",ZIP_DEFLATED) as archive:
-                for path in sorted(directory.rglob("*")):
-                    if path.is_file():
-                        archive.write(path,path.relative_to(directory))
-                archive.write(run.audit,"audit.jsonl")
-            return self.reply(200,package.getvalue(),"application/zip","proad-board.zip")
+                if resource == "fabrication":
+                    for path in sorted((directory/"fabrication").iterdir()):
+                        if path.is_file():
+                            archive.write(path,path.relative_to(directory))
+                    for filename in ("bom.csv","verification.json"):
+                        archive.write(directory/filename,filename)
+                else:
+                    for path in sorted(directory.rglob("*")):
+                        if path.is_file():
+                            archive.write(path,path.relative_to(directory))
+                    archive.write(run.audit,"audit.jsonl")
+            filename = "proad-fabrication.zip" if resource == "fabrication" else "proad-board.zip"
+            return self.reply(200,package.getvalue(),"application/zip",filename)
 
         def do_POST(self):
             nonlocal last_start
@@ -640,6 +695,10 @@ def serve(port, output, model, public_url=None):
                     raise ValueError()
                 body = json.loads(self.rfile.read(length))
                 brief = body["brief"]
+                lock_source = body.get("connector_lock")
+                if lock_source is not None and (not isinstance(lock_source,str) or
+                                                not re.fullmatch(r"[0-9a-f]{32}",lock_source)):
+                    return self.reply(400,{"error":"Choose a verified board for the connector lock."})
                 if not isinstance(brief,str) or not 1 <= len(brief) <= 1500:
                     raise ValueError()
             except (KeyError,ValueError,TypeError,TimeoutError):
@@ -651,7 +710,23 @@ def serve(port, output, model, public_url=None):
                     return self.reply(429,{"error":"Wait 10 seconds between starting runs."})
                 if public_url and len(runs) >= 40:
                     return self.reply(429,{"error":"This demo instance reached its run limit. Contact the host for more runs."})
-                run = Run(output/secrets.token_hex(16),brief,model)
+                locked_position = None
+                if lock_source:
+                    source = runs.get(lock_source)
+                    if not source or source.status != "passed":
+                        return self.reply(409,{"error":"The original verified board is unavailable."})
+                    try:
+                        target = brief_spec(brief)
+                    except Failed as exc:
+                        return self.reply(400,{"error":str(exc)})
+                    current = source.report["requirements"]
+                    x, y = source.report["component_positions_mm"]["J1"]
+                    if target["edge"] != current["edge"] or target["circuit"] != current["circuit"]:
+                        return self.reply(400,{"error":"Keep the original circuit and connector edge, or unlock J1."})
+                    if not (1.8 <= x <= target["width"] - 1.8 and 1.8 <= y <= target["height"] - 9.42):
+                        return self.reply(400,{"error":"The locked connector needs more clearance. Increase the board size or unlock J1."})
+                    locked_position = (x, y)
+                run = Run(output/secrets.token_hex(16),brief,model,connector_lock=locked_position)
                 runs[run.id] = run
                 last_start = time.monotonic()
                 threading.Thread(target=run.execute,daemon=True).start()

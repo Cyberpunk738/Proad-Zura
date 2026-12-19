@@ -8,35 +8,43 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/board-viewer.css">
 <link rel="stylesheet" href="/landing.css">
+<script defer src="/site.js"></script>
 <script defer src="/landing.js"></script>
 </head>
 <body class="marketing" id="top">
-<div class="site-sheet">
+<!-- site-header -->
+<main id="main">
   <section class="scenic" aria-labelledby="hero-title">
-    <header class="site-nav page-wrap">
-      <a class="logo" href="#top" aria-label="Proad home"><span class="mark" aria-hidden="true"></span>Proad</a>
-      <nav aria-label="Main navigation"><a href="#workflow">Workflow</a><a href="#examples">Example boards</a><a href="#demo">Demo</a></nav>
-      <a class="button primary" href="/workspace">Open workspace</a>
-    </header>
-    <div class="hero-message page-wrap">
-      <h1 id="hero-title">An AI agent that designs, routes, and verifies PCBs.</h1>
-      <p>Describe your board in plain English. Proad creates the schematic, routes the copper traces, and shows you what passed in KiCad. Download an editable KiCad project when the checks pass.</p>
+    <div class="hero-message page-wrap entrance">
+      <h1 id="hero-title">Design and verify<br>circuit boards with AI.</h1>
+      <p>Describe your board, review the schematic and routed layout, and export an editable KiCad project after verification.</p>
       <div class="hero-actions">
-        <a class="button primary" href="/workspace">Build your first board</a>
+        <a class="button primary" href="/workspace">Build your first board <span class="action-arrow" aria-hidden="true"></span></a>
+        <a class="button quiet" href="#demo"><span class="play-symbol" aria-hidden="true"></span> Watch the demo</a>
       </div>
-      <a class="hero-demo-link" href="#demo">Watch the demo</a>
     </div>
-    <figure class="hero-workspace">
-      <img src="/workspace-hero.webp" width="1360" height="850" alt="Proad workspace showing a verified PCB in isometric 3D, with the board brief and KiCad activity beside it">
-    </figure>
+    <div class="hero-workspace entrance">
+      <!-- product-reel -->
+    </div>
   </section>
 
-  <main>
     <section class="page-wrap tour" id="workflow" aria-labelledby="workflow-title">
-      <div class="section-intro">
-        <h2 id="workflow-title">Follow a real board<br>from brief to export.</h2>
-        <p>Explore a recorded DS1621 build. See what Proad drew, where KiCad found an issue, and how the final layout passed.</p>
+      <div class="section-intro" data-reveal>
+        <h2 id="workflow-title">From brief to verified board.</h2>
+        <p>Follow the original DS1621 build, from the first schematic to the repaired layout and its KiCad checks.</p>
       </div>
+      <p class="tour-hint" id="scroll-tour-hint" hidden>Scroll through the build or select a stage.</p>
+      <div class="tour-layout">
+      <ol class="tour-rail" id="tour-rail" hidden aria-label="Build walkthrough">
+        <li><strong>Describe the board</strong><span>Set the circuit, outline, connector, and mounting holes.</span></li>
+        <li><strong>Generate the schematic</strong><span>Inspect the sensor, header, pull-ups, and capacitor.</span></li>
+        <li><strong>Route the PCB</strong><span>See the two copper layers connect the components.</span></li>
+        <li><strong>Review the repair</strong><span>Compare the layouts before and after the resistor moved.</span></li>
+        <li><strong>Inspect the assembly</strong><span>Rotate the verified board in 3D.</span></li>
+        <li><strong>Export the design</strong><span>Download the editable project and fabrication files.</span></li>
+      </ol>
+      <div class="tour-frame">
+      <div class="tour-mobile-status" aria-hidden="true"><strong id="tour-step-label">1 / 6 · Brief</strong><div class="tour-meter"><span id="tour-meter-fill"></span></div></div>
       <div class="tour-steps" role="group" aria-label="Workflow stages">
         <button type="button" data-tour="brief" aria-pressed="true">Brief</button>
         <button type="button" data-tour="schematic" aria-pressed="false">Schematic</button>
@@ -51,7 +59,11 @@
             <h3 id="tour-title">Specify the board.</h3>
             <p id="tour-description">Choose the circuit, board size, connector edge, and mounting-hole pattern.</p>
           </div>
-          <button type="button" class="button quiet" id="play-tour">Play walkthrough</button>
+          <div class="controls">
+            <button type="button" class="button quiet" id="play-tour">Play walkthrough</button>
+            <button type="button" class="text-link" id="follow-scroll" hidden>Resume scroll walkthrough</button>
+            <a class="underlined tour-skip" href="#examples">Skip walkthrough</a>
+          </div>
         </div>
         <div class="tour-visual" id="tour-visual">
           <figure id="tour-brief" class="tour-panel brief-card">
@@ -77,14 +89,16 @@
           </div>
         </div>
       </div>
+      </div>
+      </div>
     </section>
 
     <section class="page-wrap examples" id="examples" aria-labelledby="examples-title">
-      <div class="section-intro">
-        <h2 id="examples-title">Two circuits you can<br>build right now.</h2>
-        <p>Open an example brief, then choose the board size, connector edge, and mounting-hole pattern.</p>
+      <div class="section-intro" data-reveal>
+        <h2 id="examples-title">Start with a real design.</h2>
+        <p>Open a board in the workspace and change its dimensions, connector edge, or mounting pattern.</p>
       </div>
-      <div class="board-cards">
+      <div class="board-cards" data-reveal>
         <article>
           <div class="sample-illustration"><img src="/example-board.svg" alt="Verified DS1621 temperature sensor PCB" loading="lazy"></div>
           <h3>Temperature sensor</h3><p>DS1621 · 3.3 V I²C sensor board</p>
@@ -96,31 +110,61 @@
           <a class="underlined" href="/workspace?example=eeprom">Load EEPROM brief</a>
         </article>
       </div>
+      <div class="section-actions"><a class="button quiet" href="/examples">Browse example designs <span class="action-arrow" aria-hidden="true"></span></a></div>
+    </section>
+
+    <section class="page-wrap capabilities" id="capabilities" aria-labelledby="capabilities-title">
+      <div class="section-intro" data-reveal>
+        <h2 id="capabilities-title">Review the design before you export.</h2>
+        <p>Inspect the same revision from schematic to fabrication files.</p>
+      </div>
+      <div class="capability-grid" data-reveal>
+        <article>
+          <h3>Inspect both views</h3>
+          <p>Select a component to locate it on the schematic and PCB.</p>
+        </article>
+        <article>
+          <h3>Revise with constraints</h3>
+          <p>Lock the connector while resizing the board, then review the new layout and its checks.</p>
+        </article>
+        <article>
+          <h3>Take the files with you</h3>
+          <p>Download the editable KiCad project, fabrication ZIP, or BOM from a verified run.</p>
+        </article>
+      </div>
+      <div class="section-actions"><a class="button quiet" href="/product">Explore the product <span class="action-arrow" aria-hidden="true"></span></a></div>
     </section>
 
     <section class="demo-strip" id="demo">
       <div class="page-wrap demo-feature">
-        <div><h2>Watch the board<br>come together.</h2><p>Watch a real KiCad run, inspect the 3D assembly, then see how a revision moves the connector to the other side.</p></div>
-        <video controls playsinline preload="none" poster="/demo-poster.jpg" aria-label="Recorded board verification, 3D assembly, and connector revision">
-          <source src="/proad-demo.mp4" type="video/mp4"><a href="/proad-demo.mp4">Open the demo video</a>
-        </video>
+        <div><h2>See Proad in action.</h2><p>Preview the schematic, copper routing, and verified board. Open the original recording to see the full KiCad run and connector revision.</p></div>
+        <div class="demo-media">
+          <!-- product-reel -->
+          <details class="demo-recording">
+            <summary>Watch the full recording</summary>
+            <video controls playsinline preload="none" poster="/demo-poster.jpg" aria-label="Recorded board verification, 3D assembly, and connector revision">
+              <source src="/proad-demo.mp4" type="video/mp4"><a href="/proad-demo.mp4">Open the demo video</a>
+            </video>
+          </details>
+        </div>
       </div>
     </section>
 
     <section class="page-wrap faq-section" id="faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">Before you build.</h2>
+      <h2 id="faq-title">Questions before you build?</h2>
       <div>
         <details><summary>What can I design?</summary><p>Proad supports the DS1621 and 24LC256 templates on two-layer boards 28–30 mm wide and 23–25 mm tall. Both use a 3.3 V supply, a four-pin I²C header, and two mounting holes.</p></details>
         <details><summary>What happens when verification fails?</summary><p>Proad records the finding and can try a bounded repair. If the checks still fail, you can download the audit trail to inspect what happened.</p></details>
         <details><summary>Have the examples been physically tested?</summary><p>The sample boards passed software checks in KiCad. Fabrication and bench testing are separate steps.</p></details>
       </div>
     </section>
-  </main>
-  <footer class="page-wrap site-footer">
-    <a class="logo" href="#top"><span class="mark" aria-hidden="true"></span>Proad</a>
-    <a href="https://github.com/Cyberpunk738/Proad-Zura">Source code</a>
-    <a href="/workspace">Open workspace</a>
-  </footer>
-</div>
+  <section class="footer-cta" aria-labelledby="footer-cta-title">
+    <div class="page-wrap">
+      <h2 id="footer-cta-title">Start your next board.</h2>
+      <a class="button primary" href="/workspace">Open workspace <span class="action-arrow" aria-hidden="true"></span></a>
+    </div>
+  </section>
+</main>
+<!-- site-footer -->
 </body>
 </html>

@@ -139,7 +139,7 @@ def placement(spec, attempt):
     left = spec["edge"] == "left"
     hole_on_top = left == (spec["holes"] == "diagonal")
     vertical_offset = (25-h)*0.63 * (1 if hole_on_top else -1)
-    connector = (2.54 if left else w - 2.54, h / 2 - 3.81 + vertical_offset)
+    connector = spec.get("connector_lock", (2.54 if left else w - 2.54, h / 2 - 3.81 + vertical_offset))
     profiles = (
         ((6.096, 4.572), (4.064, h - 5.08), (anchor_x + 7.62, h / 2 - 8.128)),
         ((7.62, 4.064), (7.62, h - 4.064), (anchor_x + 7.62, h / 2 - 8.128)),
@@ -185,6 +185,8 @@ def make_board(spec, root, identifiers, attempt, moves, progress, parts):
         footprint.SetReference(part.ref)
         footprint.SetValue(part.value)
         footprint.SetPosition(vector(*sites[part.ref]))
+        if part.ref == "J1" and "connector_lock" in spec:
+            footprint.SetLocked(True)
         footprint.Reference().SetVisible(False)
         footprint.Value().SetVisible(False)
         kiid_path = pcb.KIID_PATH()
@@ -313,19 +315,22 @@ def geometry(board, spec):
     parts = {fp.GetReference():fp for fp in board.GetFootprints()}
     holes = sorted(mm(parts[ref].GetPosition()) for ref in ("H1","H2"))
     expected = sorted(placement(spec,0)[ref] for ref in ("H1","H2"))
-    x = mm(parts["J1"].GetPosition())[0]
-    expected_x = 2.54 if spec["edge"] == "left" else spec["width"] - 2.54
+    connector = mm(parts["J1"].GetPosition())
+    expected_connector = placement(spec, 0)["J1"]
     checks = {
         "outline": all(abs(a-b) < 0.02 for a,b in zip(size,(spec["width"],spec["height"]))),
         "two copper layers": board.GetCopperLayerCount() == 2,
-        "connector position": abs(x - expected_x) < 0.02 and len(list(parts["J1"].Pads())) == 4,
+        "connector position": math.dist(connector, expected_connector) < 0.02 and len(list(parts["J1"].Pads())) == 4,
+        "connector lock": "connector_lock" not in spec or parts["J1"].IsLocked(),
         "mounting holes": all(math.dist(a,b)<0.02 for a,b in zip(holes,expected)) and all(
             len(list(parts[ref].Pads())) == 1 and list(parts[ref].Pads())[0].GetAttribute() == pcb.PAD_ATTRIB_NPTH
             and abs(pcb.ToMM(list(parts[ref].Pads())[0].GetDrillSize().x) - 2.7) < 0.02
             for ref in ("H1","H2")),
     }
-    return {"checks":checks,"width_mm":size[0],"height_mm":size[1],"connector_x_mm":x,
+    return {"checks":checks,"width_mm":size[0],"height_mm":size[1],"connector_x_mm":connector[0],
             "hole_centers_mm":holes,
+            "schematic_positions_mm":{part.ref: at for part, at in zip(
+                (DEVICES[spec["circuit"]], *COMMON_PARTS), SCH_POS) if part.footprint},
             "component_positions_mm":{ref:mm(part.GetPosition()) for ref,part in sorted(parts.items())}}
 
 

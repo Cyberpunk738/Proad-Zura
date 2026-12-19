@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Proad documentation</title>
+<meta name="description" content="Learn how to configure boards, inspect verification results, revise layouts, and export KiCad files in Proad.">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/landing.css">
+<script defer src="/site.js"></script>
+</head>
+<body class="marketing" id="top">
+<!-- site-header -->
+<main class="page-wrap guide" id="main">
+  <header class="guide-header entrance"><h1>Getting started</h1><p>Set up a board, review the checks, and export the files for a verified revision.</p></header>
+  <div class="guide-layout">
+    <nav aria-label="In this guide">
+      <a href="#setup">Board setup</a><a href="#inspection">Inspection</a><a href="#revisions">Revisions</a><a href="#exports">Exports</a><a href="#projects">Saved projects</a>
+    </nav>
+    <div class="guide-content">
+      <section id="setup"><h2>Set up a board</h2><ol><li>Open the workspace and choose an example or use <strong>Board setup</strong>.</li><li>Choose the circuit, connector edge, and mounting diagonal. The outline can be 28–30 mm wide and 23–25 mm tall.</li><li>Apply the requirements, review the brief, and select <strong>Run design</strong>.</li></ol><p>Both templates use two layers, a 3.3 V supply, and a four-pin I²C header.</p><a class="underlined" href="/examples">Browse supported examples</a></section>
+      <section id="inspection"><h2>Inspect and verify</h2><p>Open <strong>Schematic</strong> after a run passes. Expand <strong>Inspect components</strong> and select a reference to highlight the component in both the schematic and layout. A KiCad finding opens the specific layout attempt where the issue occurred.</p><p>Use <strong>3D View</strong> when an assembly preview is available. The run activity contains the electrical and design-rule checks, and the audit trail records each attempt.</p></section>
+      <section id="revisions"><h2>Revise a board</h2><p>In <strong>Revise a verified board</strong>, change the dimensions or connector edge. Select <strong>Keep J1 at its verified position</strong> to preserve the connector while resizing. Proad will reroute the board, run the checks again, and show the measured differences.</p></section>
+      <section id="exports"><h2>Export the files</h2><p>Download the full board package for editable KiCad files and verification evidence. Use <strong>Fabrication ZIP</strong>, <strong>BOM CSV</strong>, or <strong>KiCad schematic</strong> to download those files separately once a run passes.</p><a class="underlined" href="/proad-sample.zip" download>Download the sensor sample</a></section>
+      <section id="projects"><h2>Save projects and revisions</h2><p>Use <strong>Projects</strong> to save a brief and add summaries of verified revisions. These are saved in your browser. Download any design files you want to keep while the server still has the run.</p><a class="button primary" href="/workspace">Open workspace</a></section>
+    </div>
+  </div>
+</main>
+<!-- site-footer -->
+</body>
+</html>

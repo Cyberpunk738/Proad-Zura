@@ -1,34 +1,24 @@
 # Proad
 
-**An AI agent that designs, routes, and verifies PCBs.**
+**A browser workspace for PCB design, verification, and manufacturing handoff.**
 
-Describe your board in plain English. Proad creates the schematic, routes the copper traces, and shows you what passed in KiCad. Download an editable KiCad project when the checks pass.
+Configure a board using structured requirements or a plain-English brief. Proad generates the schematic and routes the PCB, then runs KiCad checks. Inspect the schematic, layout, and findings before exporting an editable KiCad project or a fabrication package.
 
 Proad supports two 3.3 V I²C designs today, a **DS1621 temperature sensor** and a **24LC256 EEPROM breakout**. Successful runs also export Gerbers, a drill file, a bill of materials, verification evidence, and a 3D GLB when the preview is available.
 
 [Build your first board](https://proad-demo.onrender.com/workspace) · [Watch the demo](https://proad-demo.onrender.com/#demo) · [Explore the walkthrough](https://proad-demo.onrender.com/#workflow) · [Run locally](#run-it-locally) · [Sensor sample](example-output/) · [EEPROM package](example-output/eeprom.zip)
 
-![Proad homepage with the verified workspace in 3D below the hero text](docs/homepage.png)
+## Design workspace
 
-## What changed
+1. Choose the circuit, board dimensions, connector edge, and mounting pattern in **Board setup**. Apply the requirements and run the design.
+2. Open **Schematic** for the current verified board. Select a reference in **Inspect components** to highlight it in the schematic and PCB.
+3. Open a verification finding to inspect the exact attempt where KiCad reported it. For passing runs, review the measured dimensions and any repair.
+4. Change the outline in **Revise a verified board** and enable **Keep J1 at its verified position** if the connector must stay fixed. Proad reroutes and checks the revised board before export.
+5. Save the brief and verified revision summaries under **Projects**. Download the board package, fabrication ZIP, BOM, or schematic individually.
 
-- **Interactive homepage.** Play a recorded run from the brief through the KiCad schematic, animated copper routing, repair, interactive 3D assembly, and verified export. Either example card opens the workspace with its brief prefilled.
-- **Redesigned workspace.** The board canvas opens empty with a prefilled example brief in the side panel. See the board take shape as KiCad runs, compare the layouts before and after a repair, and open the reports or downloads from the result. Refreshing the same tab restores the run while it remains available on the server.
-- **Inspect in 3D.** The **3D View** tab is visible from the start and becomes available after verification. Orbit or zoom the generated board, switch to top or bottom, toggle component bodies, or click a part to inspect its reference, value, and footprint.
-- **Two circuits.** The EEPROM export has its own device and pin connectivity checks. All 16 tested EEPROM combinations of minimum and maximum dimensions, connector edge, and mounting diagonal passed and exported.
-- **Stop and audit.** Stop interrupts the active KiCad process or optional local model request. Failed and cancelled runs retain the audit trail. Verified builds provide the fabrication files.
+Project briefs and revision summaries are stored in the current browser. Run artifacts remain downloadable while the server retains the run. The product roadmap tracks broader circuit support, layout editing, simulation, and hosted projects. [View the roadmap](docs/saas-roadmap.md).
 
-![Proad workspace showing an empty board canvas and a prefilled EEPROM brief](docs/workspace.png)
-
-## Live judging demo
-
-1. In the workspace, load the **DS1621 temperature sensor** example and run it. Inspect the first KiCad finding, the measured resistor move, and the verification report after rerouting.
-2. Open **3D View**. Toggle **Bare board**, replay the assembly, and select **J1** to inspect the header. Drag to orbit, scroll to zoom, or use a preset camera.
-3. Revise the connector from right to left, then open the new verified board in 3D and compare J1's position.
-
-[Watch the recorded workspace demo](web/proad-demo.mp4).
-
-![Verified sensor board in the workspace 3D viewer with J1 selected](docs/workspace-3d.png)
+![Proad workspace displaying a verified circuit board](docs/workspace-3d.png)
 
 ## From an idea to a board
 
@@ -82,7 +72,7 @@ Download the [verified EEPROM package](example-output/eeprom.zip) or open the [t
 
 | Output | What it is for | Sample |
 | --- | --- | --- |
-| Board preview | See the layout in a browser. | [board.svg](example-output/board.svg) |
+| Board and schematic previews | Inspect the verified layout and schematic in the browser. | [Board SVG](example-output/board.svg) · [Schematic SVG](web/example-schematic.svg) |
 | Assembled 3D preview | Inspect the board, parts, and copper in the browser or in a GLB-compatible viewer. | [Sensor GLB](web/example-sensor.glb) |
 | Editable KiCad files | Open and change the circuit diagram and board layout in KiCad. | [Project](example-output/proad.kicad_pro), [schematic](example-output/proad.kicad_sch), [board](example-output/proad.kicad_pcb) |
 | Bill of materials (BOM) | See the list of electronic parts. | [bom.csv](example-output/bom.csv) |
@@ -184,7 +174,6 @@ python3 -m unittest discover -s tests -v
 
 The redesign release passed all 13 Python tests. Desktop and mobile browser checks exercised real board runs, result restoration, and an EEPROM revision. [Run traces and test results](traces/README.md) · [Agent behavior](AGENT.md) · [Release checks](SAFETY.md)
 
-**Development history.** The original Proad repository records the DS1621 demo and its documentation in November 2026. A separate checkout copied that source and demo on December 2, 2026. The December 17 updates include the second circuit, model-request cancellation, workspace result restoration, and evidence in `traces/`. The original Agentware coding-window dates and a commit-by-commit breakdown for that event have not been verified here.
 
 ### Host a browser demo on Render
 

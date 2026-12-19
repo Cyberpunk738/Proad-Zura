@@ -9,21 +9,37 @@
 <script defer src="/app.js"></script>
 </head>
 <body class="studio">
-<header class="studio-bar">
+<a class="skip-link" href="#workspace">Skip to workspace</a>
+<header class="studio-bar site-header">
   <a class="logo" href="/" aria-label="Proad home"><span class="mark" aria-hidden="true"></span>Proad</a>
   <span class="studio-crumb" aria-hidden="true">/</span><h1>Design workspace</h1>
   <a class="button quiet studio-overview" href="/">Overview</a>
 </header>
 <main class="studio-layout" id="workspace">
   <aside class="studio-sidebar" aria-label="Workspace navigation">
-    <nav>
-      <a href="#board-layout">Board layout</a>
+    <nav aria-label="Workspace sections">
+      <a href="#board-setup">Board setup</a>
       <a href="#brief-form">Board brief</a>
+      <a href="#board-layout">Board layout</a>
+      <a href="#drafts">Projects</a>
       <a href="#activity">Run activity</a>
     </nav>
     <a class="text-link" href="/proad-sample.zip" download>Download sample files</a>
   </aside>
   <div class="studio-task">
+      <details class="studio-card" id="board-setup" open>
+        <summary>Board setup</summary>
+        <form id="board-setup-form">
+          <label>Circuit<select id="setup-circuit"><option value="temperature">DS1621 temperature sensor</option><option value="eeprom">24LC256 EEPROM</option></select></label>
+          <div class="setup-fields">
+            <label>Width (mm)<input id="setup-width" type="number" min="28" max="30" step="any" value="30" required></label>
+            <label>Height (mm)<input id="setup-height" type="number" min="23" max="25" step="any" value="25" required></label>
+            <label>Connector edge<select id="setup-edge"><option>right</option><option>left</option></select></label>
+            <label>Mounting pattern<select id="setup-holes"><option value="diagonal">Standard diagonal</option><option value="opposite">Opposite diagonal</option></select></label>
+          </div>
+          <button class="button quiet" type="submit">Use these requirements</button>
+        </form>
+      </details>
       <form class="brief-pane studio-card" id="brief-form">
         <div class="pane-heading">
           <label for="brief">Board brief</label>
@@ -41,6 +57,21 @@
         </div>
         <p id="error" class="error" role="alert" hidden></p>
       </form>
+
+      <details class="studio-card" id="drafts">
+        <summary>Projects</summary>
+        <p class="hint" id="draft-note">Project briefs and revision summaries stay in this browser. Download board files while the run is available.</p>
+        <label for="draft-select">Open a project</label>
+        <select id="draft-select" aria-describedby="draft-note"><option value="">New project</option></select>
+        <form id="draft-form">
+          <label for="draft-name">Project name</label>
+          <input id="draft-name" maxlength="80" required>
+          <button class="button quiet" type="submit">Save project brief</button>
+        </form>
+        <button class="button quiet" id="save-revision" type="button" disabled>Save verified revision</button>
+        <p class="hint" id="draft-status" role="status"></p>
+        <ol id="project-revisions" aria-label="Saved revisions"></ol>
+      </details>
 
       <section id="activity" class="studio-card" aria-labelledby="activity-title">
         <h2 id="activity-title">Run activity</h2>
@@ -63,6 +94,7 @@
         <ol class="stages" aria-label="Design stages"><li>Design</li><li>Route</li><li>Verify</li></ol>
         <div id="view-switch" class="view-switch" role="group" aria-label="Board display">
           <button id="show-layout" class="button quiet" type="button" aria-pressed="true">Layout</button>
+          <button id="show-schematic" class="button quiet" type="button" aria-pressed="false" disabled>Schematic</button>
           <button id="show-model" class="button quiet" type="button" aria-pressed="false" aria-describedby="model-hint" disabled>3D View</button>
           <span id="model-hint" role="status">Available after a board passes verification.</span>
         </div>
@@ -75,6 +107,18 @@
           <svg id="drawing" role="img" aria-label="Board construction preview" viewBox="0 0 32 27" hidden></svg>
         </figure>
         <board-viewer id="run-model" hidden></board-viewer>
+        <section class="studio-card inspection-panel" id="inspection" aria-labelledby="inspection-heading" hidden>
+          <h3 id="inspection-heading" tabindex="-1">Design inspection</h3>
+          <p id="inspection-status" class="hint" role="status"></p>
+          <div id="inspection-views">
+            <svg id="schematic-canvas" class="inspection-canvas" role="img" aria-label="KiCad schematic" hidden></svg>
+            <svg id="pcb-canvas" class="inspection-canvas" role="img" aria-label="Printed circuit board" hidden></svg>
+          </div>
+        </section>
+        <section class="studio-card" id="findings" aria-labelledby="findings-title" hidden>
+          <h3 id="findings-title">Verification findings</h3>
+          <ul id="findings-list"></ul>
+        </section>
         <div id="preview" class="preview" hidden>
           <figure id="before-panel" hidden><figcaption>Before repair</figcaption><img id="before-board" alt="Routed layout rejected by KiCad"></figure>
           <figure><figcaption>Verified layout</figcaption><img id="board" alt="Copper traces on the verified PCB"></figure>
@@ -83,9 +127,16 @@
           <div id="summary" class="summary" hidden></div>
           <p id="repair-summary" class="summary" hidden></p>
           <div id="evidence" hidden></div>
+          <details id="part-inspector" hidden>
+            <summary>Inspect components</summary>
+            <div id="part-table"></div>
+          </details>
           <div class="controls links">
             <a class="button primary" id="download" hidden>Download board package</a>
             <a class="text-link" id="report-link" hidden>Open verification report</a>
+            <a class="button quiet" id="fabrication-export">Fabrication ZIP</a>
+            <a class="button quiet" id="bom-export">BOM CSV</a>
+            <a class="button quiet" id="schematic-export">KiCad schematic</a>
           </div>
         </div>
       </section>
@@ -98,6 +149,7 @@
             <label>Connector edge<select id="revision-edge"><option>left</option><option>right</option></select></label>
             <label>Width (mm)<input id="revision-width" type="number" min="28" max="30" step="any" value="30" required></label>
             <label>Height (mm)<input id="revision-height" type="number" min="23" max="25" step="any" value="25" required></label>
+            <label class="connector-lock"><input id="revision-lock" type="checkbox"> Keep J1 at its verified position</label>
             <button class="button primary">Run revision</button>
           </fieldset>
         </form>
