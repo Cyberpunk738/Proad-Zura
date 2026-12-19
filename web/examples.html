@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example board designs · Proad</title>
+<meta name="description" content="Explore Proad’s verified DS1621 temperature sensor and 24LC256 EEPROM breakout designs.">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/landing.css">
+<script defer src="/site.js"></script>
+</head>
+<body class="marketing" id="top">
+<!-- site-header -->
+<main id="main">
+  <section class="subpage-hero">
+    <div class="page-wrap subpage-title entrance">
+      <h1>Example board designs.</h1>
+      <p>Inspect an existing layout or open its brief in the workspace and generate your own revision.</p>
+    </div>
+  </section>
+  <section class="page-wrap example-library" aria-label="Board examples">
+    <article id="sensor" class="library-board" data-reveal>
+      <figure class="feature-visual"><img src="/example-board.svg" alt="Verified layout for the DS1621 temperature sensor"></figure>
+      <div class="library-copy">
+        <h2>Temperature sensor</h2>
+        <p>A two-layer DS1621 breakout with a 3.3 V I²C header. The walkthrough shows how Proad resolved a courtyard overlap near a mounting hole.</p>
+        <dl class="board-specs"><div><dt>Device</dt><dd>DS1621</dd></div><div><dt>Example size</dt><dd>30 × 25 mm</dd></div><div><dt>Interface</dt><dd>I²C</dd></div></dl>
+        <div class="controls"><a class="button primary" href="/workspace?example=temperature">Open sensor brief</a><a class="button quiet" href="/proad-sample.zip" download>Download sample</a></div>
+        <a class="underlined" href="/#workflow">See the verification walkthrough</a>
+      </div>
+    </article>
+    <article id="eeprom" class="library-board" data-reveal>
+      <figure class="feature-visual"><img src="/example-eeprom.svg" alt="Verified layout for the 24LC256 EEPROM breakout" loading="lazy"></figure>
+      <div class="library-copy">
+        <h2>EEPROM breakout</h2>
+        <p>A 24LC256 memory breakout with a four-pin I²C header. Change the board size, header edge, or mounting pattern in the workspace.</p>
+        <dl class="board-specs"><div><dt>Device</dt><dd>24LC256</dd></div><div><dt>Address</dt><dd>0x50</dd></div><div><dt>Interface</dt><dd>I²C</dd></div></dl>
+        <div class="controls"><a class="button primary" href="/workspace?example=eeprom">Open EEPROM brief</a><a class="button quiet" href="/example-eeprom.svg">Open layout image</a></div>
+      </div>
+    </article>
+    <p class="verification-note">These example layouts passed software checks in KiCad. They are awaiting fabrication and bench testing.</p>
+  </section>
+</main>
+<!-- site-footer -->
+</body>
+</html>

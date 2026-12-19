@@ -105,10 +105,9 @@ class BoardViewer extends HTMLElement {
   }
 
   begin() {
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer = renderer;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-    renderer.setClearColor(0xe8f1eb);
     renderer.domElement.setAttribute("aria-label", "Interactive 3D PCB");
     renderer.domElement.setAttribute("role", "img");
     this.canvasHost.append(renderer.domElement);
